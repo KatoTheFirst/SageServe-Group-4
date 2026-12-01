@@ -37,7 +37,9 @@ print_class_stack: False
 
 siloed: False
 router:
-  token_count: oracle   # D41: oracle | prompt1 | pool (TokenJSQ đếm token còn lại)
+  token_count: prompt1   # D41 (quyết định nhóm 01/12): prompt1 | oracle | pool (TokenJSQ đếm token còn lại)
+ltua:
+  ratio_mode: e   # D45: e | legacy (cách so T48)
 queue_policy: fcfs   # §6.5: fcfs | edf | pf | dpa (hàng đợi cục bộ của instance)
 
 choices: ${hydra:runtime.choices}

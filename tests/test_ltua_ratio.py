@@ -13,11 +13,13 @@ def endpoint(monkeypatch, now):
     monkeypatch.setattr(M, "clock", lambda: now[0])
     ep = object.__new__(M.RoundRobin)
     ep.recent_tokens, ep.recent_token_sum = deque(), 0
+    ep.iw_window_start, ep.iw_window_count, ep.iw_window_sum, ep.iw_total_count, ep.iw_total_sum = None, 0, 0, 0, 0
     return ep
 
 
 def ratio(monkeypatch, predicted, observed):
     monkeypatch.setattr(arbiter, "clock", lambda: 60.0)
+    monkeypatch.setattr(arbiter, "LTUA_RATIO_MODE", "legacy")   # cách so T48 (D44); E ở test_ltua_ratio_e.py
     a = object.__new__(arbiter.GlobalArbiterARIMAChecking)
     a.arima_forecast = {"m": pd.Series({60: predicted})}
     return a.ratio_between_arima_and_actual(NS(model_name="m", tokens_last_minute=lambda: observed))

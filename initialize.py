@@ -16,6 +16,7 @@ import application_repo
 from arbiter import Arbiter
 import arbiter_repo
 import simulator as simulator_module
+import arbiter as arbiter_module
 import instance as instance_module
 import scheduler as scheduler_module
 from controller import Controller
@@ -153,6 +154,10 @@ def init_regions(cfg, controller):
     if cfg.router.token_count not in scheduler_module.TOKEN_COUNTS:
         raise ValueError(f"router.token_count phải thuộc {scheduler_module.TOKEN_COUNTS}, nhận {cfg.router.token_count}")
     scheduler_module.TOKEN_COUNT = cfg.router.token_count
+    mode = cfg.ltua.ratio_mode if "ltua" in cfg else "e"
+    if mode not in arbiter_module.LTUA_RATIO_MODES:
+        raise ValueError(f"ltua.ratio_mode phải thuộc {arbiter_module.LTUA_RATIO_MODES}, nhận {mode}")
+    arbiter_module.LTUA_RATIO_MODE = mode
     # print(cfg.controller.regions)
     for region_cfg in cfg.controller.regions:
         # print(region_cfg)

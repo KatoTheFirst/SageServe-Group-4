@@ -20,7 +20,7 @@ from flow import FlowType
 # oracle (mặc định, PR #8): prompt + độ dài đầu ra thật, trừ dần; prompt1 (v2.1): prompt + 1;
 # pool: chọn instance còn nhiều sức chứa token nhất = max_available_memory / byte KV 1 token − (prompt + output đã sinh).
 TOKEN_COUNTS = ("oracle", "prompt1", "pool")
-TOKEN_COUNT = "oracle"
+TOKEN_COUNT = "prompt1"   # D41: mặc định từ T48b
 
 
 def pool_free_tokens(instance):
