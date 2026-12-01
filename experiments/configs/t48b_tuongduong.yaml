@@ -1,0 +1,9 @@
+# T48b (D47): kiểm tương đương – code cuối với thiết lập bậc 1 (router prompt1, cách so LT-UA cũ) phải TRÙNG router_prompt1 (D41, code e4bb7b7).
+# Chạy: runner.py --config experiments/configs/t48b_tuongduong.yaml --only lt_ua --out E:/SageServe_results_t48b
+name: t48b_tuongduong
+end_time: 86400
+ram_gb: 2.0   # như lt.yaml
+prefix: [performance_model.db_path=data/perf_model_4models.csv]
+common: [trace=random_trace, "trace.filename={trace}", "controller={controller}", "global_arbiter.arima_traces=traces/forecasts/{forecast}", "global_arbiter.theta_file={theta}", "router.token_count=prompt1", "ltua.ratio_mode=legacy"]
+runs:
+  - lt4: {vars: {trace: composed_day_3regions_v2, forecast: composed_day_3regions_v2, controller: us3-4models, theta: data/theta_tps_v2.csv}, ref_prefix: lt/}

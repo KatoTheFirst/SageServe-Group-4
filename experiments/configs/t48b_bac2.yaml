@@ -1,0 +1,9 @@
+# T48b (D47) bậc 2 = T48 + router prompt1 (D41) + cách so LT-UA phương án E (D45); bảng hiệu năng và θ như T48.
+# Chạy: runner.py --config experiments/configs/t48b_bac2.yaml --out E:/SageServe_results_t48b
+name: t48b_bac2
+end_time: 86400
+ram_gb: 2.0   # như lt.yaml
+prefix: [performance_model.db_path=data/perf_model_4models.csv]
+common: [trace=random_trace, "trace.filename={trace}", "controller={controller}", "global_arbiter.arima_traces=traces/forecasts/{forecast}", "global_arbiter.theta_file={theta}", "router.token_count=prompt1", "ltua.ratio_mode=e"]
+runs:
+  - lt4: {vars: {trace: composed_day_3regions_v2, forecast: composed_day_3regions_v2, controller: us3-4models, theta: data/theta_tps_v2.csv}, ref_prefix: lt/}

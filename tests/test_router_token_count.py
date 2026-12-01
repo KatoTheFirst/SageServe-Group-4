@@ -28,9 +28,9 @@ def jsq(*instances):
     return j
 
 
-def test_mac_dinh_la_oracle():
+def test_mac_dinh_la_prompt1():
     cfg = yaml.safe_load(open("configs/config.yaml", encoding="utf-8"))
-    assert cfg["router"]["token_count"] == "oracle" and scheduler.TOKEN_COUNT == "oracle"
+    assert cfg["router"]["token_count"] == "prompt1" and scheduler.TOKEN_COUNT == "prompt1"   # D41: mặc định từ T48b
 
 
 def test_prompt1_so_sach_nhu_v21(monkeypatch):

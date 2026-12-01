@@ -95,6 +95,7 @@ def test_lt_i_applies_hourly_plan_without_arrivals(monkeypatch):
 
 def lt_ua(monkeypatch, second_of_hour, predicted, observed, delta=0, mem=0.5):
     a = stub(arbiter.GlobalArbiterARIMAChecking, monkeypatch, now=3600.0 + second_of_hour, changes={"m": delta})
+    monkeypatch.setattr(arbiter, "LTUA_RATIO_MODE", "legacy")   # ngưỡng 5x / 0,5x trên cách so T48; cách so E (D45): test_ltua_ratio_e.py
     t = 60 * ((3600 + second_of_hour) // 60)
     import pandas as pd
     a.arima_forecast = {"m": pd.Series({t: predicted})}
@@ -196,7 +197,9 @@ def test_chiron_routes_to_mixed_when_dedicated_has_no_ready_capacity(monkeypatch
     assert seen == [request]
 
 
-def test_token_jsq_counts_decode_work_until_it_is_processed():
+def test_token_jsq_counts_decode_work_until_it_is_processed(monkeypatch):
+    import scheduler
+    monkeypatch.setattr(scheduler, "TOKEN_COUNT", "oracle")   # cách đếm PR #8 (D36); mặc định từ T48b là prompt1 (D41)
     def request(request_id, prompt, output):
         return GenerativeLLMRequest(
             request_id=request_id, batch_id=-1, client_tenant=0, request_type=2,

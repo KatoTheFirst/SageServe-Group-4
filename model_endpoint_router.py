@@ -9,6 +9,8 @@ from simulator import clock, schedule_event, cancel_event, reschedule_event
 
 from time import time
 
+LTUA_WINDOW = 20 * 60   # = arbiter.LTUA_WINDOW (D45 E; không import arbiter để tránh vòng import)
+
 MIN_DEPLOYMENT_INSTANCES = 2
 MAX_DEPLOYMENT_INSTANCES = 3
 
@@ -141,10 +143,30 @@ class RoundRobin(ModelEndpointRouter):
         self.current_request = None
         self.recent_tokens = deque()     # (thời điểm, prompt_size) của IW có vùng gốc ở đây, 60 s gần nhất – cùng đại lượng với dự báo ARIMA mà LT-UA so (§6.4)
         self.recent_token_sum = 0
+        self.iw_window_start, self.iw_window_count, self.iw_window_sum = None, 0, 0   # D45 E: cộng dồn từ đầu cửa sổ LT-UA
+        self.iw_total_count, self.iw_total_sum = 0, 0                               # D45 E: trung bình prompt IW đã quan sát
 
     def record_iw_tokens(self, tokens):
-        self.recent_tokens.append((clock(), tokens))
+        now = clock()
+        self.recent_tokens.append((now, tokens))
         self.recent_token_sum += tokens
+        self.iw_total_count += 1
+        self.iw_total_sum += tokens
+        start = 3600 * (now // 3600) + 3600 - LTUA_WINDOW
+        if now >= start:
+            if self.iw_window_start != start:
+                self.iw_window_start, self.iw_window_count, self.iw_window_sum = start, 0, 0
+            self.iw_window_count += 1
+            self.iw_window_sum += tokens
+
+    def iw_tokens_since(self, start):
+        """(số request, Σ prompt) IW có vùng gốc ở đây đến trong [start, bây giờ] của cửa sổ LT-UA hiện tại."""
+        if self.iw_window_start != start:
+            return 0, 0
+        return self.iw_window_count, self.iw_window_sum
+
+    def iw_mean_prompt(self):
+        return self.iw_total_sum / self.iw_total_count if self.iw_total_count else None
 
     def tokens_last_minute(self):
         while self.recent_tokens and self.recent_tokens[0][0] < clock() - 60:

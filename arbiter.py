@@ -277,6 +277,13 @@ class GlobalAribiterMemoryUtilizationScaling(BasicArbiter):
 LTUA_WINDOW = 20 * 60
 LTUA_UP_RATIO = 5.0      # tải thực ≥ 5x dự báo -> tiếp tục tăng
 LTUA_DOWN_RATIO = 0.5    # tải thực ≤ 0,5x dự báo -> tiếp tục giảm
+# D45 (vòng 2, phương án E): so tải IW cộng dồn từ đầu cửa sổ 20 phút với dự báo cộng dồn cùng đoạn; chỉ đánh giá khi
+# đoạn ≥ 60 s, dự báo đoạn > 0, đã có ≥ 5 request IW trong đoạn và dự báo đoạn ≥ 5 request trung bình. "legacy" = cách so T48
+# (60 s trượt / dự báo phút lịch, D44). Đặt từ cấu hình ltua.ratio_mode trong initialize.py.
+LTUA_RATIO_MODES = ("e", "legacy")
+LTUA_RATIO_MODE = "e"
+LTUA_E_MIN_SPAN = 60
+LTUA_E_MIN_REQUESTS = 5
 
 
 class GlobalArbiterARIMAChecking(GlobalAribiterMemoryUtilizationScaling):
@@ -288,11 +295,25 @@ class GlobalArbiterARIMAChecking(GlobalAribiterMemoryUtilizationScaling):
         self.arima_forecast[model_name] = forecast.set_index("Time")["Predicted"]
 
     def ratio_between_arima_and_actual(self, model_endpoint):
-        predicted = self.arima_forecast[model_endpoint.model_name].get(60 * (clock() // 60), 0)
-        observed = model_endpoint.tokens_last_minute()
-        if predicted > 0:
-            return observed / predicted
-        return float("inf") if observed > 0 else 1.0
+        """Tỉ lệ tải thực / dự báo; None = không đánh giá (D45 E: thiếu dữ liệu để so)."""
+        forecast = self.arima_forecast[model_endpoint.model_name]
+        now = clock()
+        if LTUA_RATIO_MODE == "legacy":
+            predicted = forecast.get(60 * (now // 60), 0)
+            observed = model_endpoint.tokens_last_minute()
+            if predicted > 0:
+                return observed / predicted
+            return float("inf") if observed > 0 else 1.0     # chặn chia cho 0 (T48)
+        start = 3600 * (now // 3600) + 3600 - LTUA_WINDOW
+        if now - start < LTUA_E_MIN_SPAN:
+            return None
+        minute = int(now // 60)
+        predicted = sum(forecast.get(60 * m, 0) for m in range(int(start // 60), minute)) + (now % 60) / 60 * forecast.get(60 * minute, 0)
+        count, observed = model_endpoint.iw_tokens_since(start)
+        mean_prompt = model_endpoint.iw_mean_prompt()
+        if predicted <= 0 or mean_prompt is None or count < LTUA_E_MIN_REQUESTS or predicted / mean_prompt < LTUA_E_MIN_REQUESTS:
+            return None
+        return observed / predicted
 
     def log_ltua(self, model_endpoint, changes, ratio, action):
         """Ghi quyết định theo tỷ lệ; hold và lt_u tối đa một dòng mỗi phút cho mỗi endpoint.
@@ -315,13 +336,13 @@ class GlobalArbiterARIMAChecking(GlobalAribiterMemoryUtilizationScaling):
             return super().scale(model_endpoint)
 
         ratio = self.ratio_between_arima_and_actual(model_endpoint)
-        if ratio >= LTUA_UP_RATIO:
+        if ratio is not None and ratio >= LTUA_UP_RATIO:
             self._scale_up(model_endpoint, "request")
             action = "up"
         elif changes < 0:
             self.log_ltua(model_endpoint, changes, ratio, "lt_u")
             return super().scale(model_endpoint)
-        elif ratio <= LTUA_DOWN_RATIO:
+        elif ratio is not None and ratio <= LTUA_DOWN_RATIO:
             self._scale_down(model_endpoint, "request")
             action = "down"
         else:
