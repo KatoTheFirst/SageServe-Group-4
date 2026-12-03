@@ -1,7 +1,7 @@
 """Đối chiếu số mới (01/12, lần 2): NHOM_A.md mục 4–5, DECISIONS D44 và câu bổ sung D42, C_theta.md (1260/1260)
 với oracle_kiem.json, llama3.json, ltua.json, muc1.json. Dung sai như doi_chieu.py. Mã thoát 1 nếu thiếu đoạn hoặc sai.
 Dùng (cwd = repo): python kiem_nhom_a2.py <thư mục nhom_a>"""
-import json, sys
+import json, re, sys
 
 O = sys.argv[1]
 W = "docs/bang_chung"
@@ -97,7 +97,7 @@ assert all(l3[f]["so_dong"] == 100 for f in l3 if f.startswith("Llama-3"))
 assert "Bổ sung 01/12: repo gốc (`635bcbd`) có file đo Llama-3.x riêng" in d42 and "đã đo 28/11" in d42
 assert K4[L3]["dong_goi_dung_luc_iw_cua_vung_den"] == 0 and K4[L3]["dong_goi_luc_iw_toi_moi_vung"] == 0
 assert k["ih"][L8]["chenh"] == 0 and not any(x.startswith(L8) for x in k["su_kien_theo_mh"])
-assert "(Nháp)" in de and "1616/1620 dòng trùng hệt" not in ct
+assert re.search(r"\(Chốt \d{2}/\d{2}/\d{4}", de) and "(Nháp)" not in de.split("**")[1] and "1616/1620 dòng trùng hệt" not in ct  # D44 đã chốt 03/12 (trước: "(Nháp)")
 sai = 0
 for t, frag, so, v in C:
     if frag not in t or so not in frag:
