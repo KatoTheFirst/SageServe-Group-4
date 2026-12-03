@@ -2,22 +2,22 @@
 
 Nguồn: tab "Phân công chi tiết" của `Plan 12 tuần SageServe.xlsx` (file không nằm trong repo). Bảng này chỉ ghi bằng chứng có trong repo (code, test, tài liệu, Release). Cột "Trạng thái" là đánh giá theo bằng chứng đó, **không** thay cột Trạng thái của file xlsx:
 - **đủ**: đầu ra của Plan có trong repo.
-- **một phần**: có một phần, hoặc đầu ra nằm ở `output/` (báo cáo cá nhân, không đẩy lên GitHub).
+- **một phần**: có một phần, hoặc đầu ra nằm ở `<bài tuần>/` (báo cáo cá nhân, không đẩy lên GitHub).
 - **chưa**: không có bằng chứng trong repo.
 
 | Đầu việc | Người phụ trách | Đầu ra theo Plan | Bằng chứng trong repo | Trạng thái |
 |---|---|---|---|---|
 | T01–T10 | cả nhóm | chốt hướng, phân công, chủ đề | không có trong repo (xlsx ghi Hoàn thành) | chưa |
 | T11 | Trần Tuấn Đạt | phạm vi + chỉ số thành công; repo + phân công | repo, `README.md`, `CLAUDE.md` (luật làm việc); tiêu chí chấm ở đầu `RESULTS.md` | một phần (tài liệu phạm vi SMART không có trong repo) |
-| T12 | Dương Tiến Đạt | tóm tắt forecast + notebook mẫu | `generate_causal_arima_forecasts.py`; báo cáo ở `output/` | một phần |
+| T12 | Dương Tiến Đạt | tóm tắt forecast + notebook mẫu | `generate_causal_arima_forecasts.py`; báo cáo ở `<bài tuần>/` | một phần |
 | T13 | Vũ Hoàng Ân | môi trường tái lập + log chạy mẫu | `requirements.txt`, `REPRODUCE.md` mục 1, `python -m pytest` (89 test, gồm `tests/test_end_to_end.py`) | đủ |
 | T14 | Đoàn Việt Đức | sơ đồ kiến trúc + bảng tham số | bảng tham số ở `REPRODUCE.md` mục 4; không có sơ đồ | một phần |
 | T15 | Bùi Thanh Sơn | danh mục thí nghiệm + khung báo cáo | danh mục tuyên bố cần tái hiện ở `RESULTS.md`; khung báo cáo ở ngoài repo | một phần |
-| T16 | Trần Tuấn Đạt | "System config v1" | `configs/controller/us3-3models.yaml`, `us3-4models.yaml`; tài liệu ở `output/` | một phần |
-| T17 | Dương Tiến Đạt | notebook + bảng periodicity theo tier | cổng T2 (ACF lag 24 giờ theo tier) ở `TRACE_SPEC.md` (cùng thư mục docs/), chấm bằng `qualify_trace.py`; notebook ở `output/` | một phần |
+| T16 | Trần Tuấn Đạt | "System config v1" | `configs/controller/us3-3models.yaml`, `us3-4models.yaml`; tài liệu ở `<bài tuần>/` | một phần |
+| T17 | Dương Tiến Đạt | notebook + bảng periodicity theo tier | cổng T2 (ACF lag 24 giờ theo tier) ở `TRACE_SPEC.md` (cùng thư mục docs/), chấm bằng `qualify_trace.py`; notebook ở `<bài tuần>/` | một phần |
 | T18 | Vũ Hoàng Ân | script tiền xử lý + dataset dev | `preprocess_servegen.py`, `compose_trace.py`, `fork_trace.py`, `make_trace_v2.py`, `validate_trace.py`, `qualify_trace.py`; trace ở Release `traces-v1`, `traces-v2` | đủ |
-| T19 | Đoàn Việt Đức | ghi chú code walkthrough | `configs/controller/us1-llama70b.yaml`; ghi chú ở `output/` | một phần |
-| T20 | Bùi Thanh Sơn | hình characterization v1 + nháp mục 3 | hình ở `output/` | chưa (trong repo) |
+| T19 | Đoàn Việt Đức | ghi chú code walkthrough | `configs/controller/us1-llama70b.yaml`; ghi chú ở `<bài tuần>/` | một phần |
+| T20 | Bùi Thanh Sơn | hình characterization v1 + nháp mục 3 | hình ở `<bài tuần>/` | chưa (trong repo) |
 | T21 | Trần Tuấn Đạt | interface spec v1 | không có | chưa |
 | T22 | Dương Tiến Đạt | forecast v0 + MAPE | `generate_causal_arima_forecasts.py` (ARIMA-60), `compare_forecasters.py`; chưa thấy chọn (p,d,q) theo AIC | một phần |
 | T23 | Vũ Hoàng Ân | instance-hours Siloed vs Unified | `run.sh s4`, `configs/controller/us1-4models{,-siloed}.yaml`; `RESULTS.md` dòng §4 | đủ |
@@ -27,7 +27,7 @@ Nguồn: tab "Phân công chi tiết" của `Plan 12 tuần SageServe.xlsx` (fil
 | T27 | Dương Tiến Đạt | so sánh forecast + module v1 | dự báo cho mọi cặp mô hình–vùng (`traces/forecasts/`, Release `traces-v2`); `compare_forecasters.py`, kết quả Phụ lục B chỉ có trên v1 (`git show 27345e2:REPRODUCE.md`) | một phần |
 | T28 | Vũ Hoàng Ân | hook forecast trong simulator + log | `global_arbiter.forecast_mode=online`, `forecast_log.csv`; `tests/test_load_predictor.py` | đủ |
 | T29 | Đoàn Việt Đức | bảng θ, α, σ | `benchmark_theta.py`, `data/theta_tps*_v2.csv`, `tests/test_benchmark_theta.py`; α, σ ở `REPRODUCE.md` mục 4 | đủ |
-| T30 | Bùi Thanh Sơn | hình dự báo vs thực + nháp mục Forecast | `forecast_log.csv`, `experiments/analyze_hourly_miss.py`, `RESULTS.md` dòng "Nguyên nhân độ trễ"; hình ở `output/` | một phần |
+| T30 | Bùi Thanh Sơn | hình dự báo vs thực + nháp mục Forecast | `forecast_log.csv`, `experiments/analyze_hourly_miss.py`, `RESULTS.md` dòng "Nguyên nhân độ trễ"; hình ở `<bài tuần>/` | một phần |
 | T31 | Trần Tuấn Đạt | optimizer v0 + unit test | `long_term_allocation.py`, `tests/test_ilp.py` | đủ |
 | T32 | Dương Tiến Đạt | pipeline Forecast→ILP | `global_arbiter.py` (đỉnh dự báo giờ tới + β); `run.sh beta` (D18) | đủ |
 | T33 | Vũ Hoàng Ân | hook ILP mỗi giờ, log δ và thời gian giải | ILP mỗi giờ, quyết định ghi ở `global_ariber_logs.csv`; không ghi thời gian giải | một phần |

@@ -3,8 +3,8 @@ Biểu đồ minh họa cho slide (PNG, nền sáng):
   nv1 – §4 Siloed vs Unified (instance-hours, số instance theo thời gian, độ trễ P95) so với bài báo (Fig. 8, Table 1)
   nv2 – Load Predictor trong simulator: đỉnh TPM dự báo vs thực tế theo giờ, sai số online vs offline
 
-Dùng: python plot_slides.py nv1 results/s4/unified results/s4/siloed --out "output/Vũ Hoàng Ân_Tuần 5"
-      python plot_slides.py nv2 results/nv2/online results/nv2/offline --out "output/Vũ Hoàng Ân_Tuần 6"
+Dùng: python plot_slides.py nv1 results/s4/unified results/s4/siloed --out "<thư mục ra>"
+      python plot_slides.py nv2 results/nv2/online results/nv2/offline --out "<thư mục ra>"
 """
 import argparse
 import os
