@@ -1,0 +1,15 @@
+{
+  "none": {
+    "peak_correction": "none"
+  },
+  "fixed": {
+    "peak_correction": "fixed",
+    "peak_fixed_fraction": 1.5
+  },
+  "quantile": {
+    "peak_correction": "quantile",
+    "peak_history_hours": 24,
+    "peak_min_samples": 2,
+    "peak_quantile": 0.95
+  }
+}
