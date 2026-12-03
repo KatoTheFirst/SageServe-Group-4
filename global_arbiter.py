@@ -4,7 +4,7 @@ from abc import ABC
 from typing import List, Tuple
 import numpy as np
 import pandas as pd
-from collections import defaultdict
+from collections import defaultdict, deque
 from hydra.utils import to_absolute_path
 
 from application import Application
@@ -54,7 +54,12 @@ class MilpGlobalArbiter(GlobalArbiter):
                  gpu_cost=10,
                  startup_time=600,
                  theta_file="data/theta_tps.csv",
-                 forecast_mode="offline"):
+                 forecast_mode="offline",
+                 peak_correction="none",
+                 peak_quantile=0.9,
+                 peak_history_hours=24,
+                 peak_min_samples=4,
+                 peak_fixed_fraction=0.1):
         super().__init__(long_term_scaling_interval, max_time)
         # Load Predictor (§6.3): "offline" = dự báo nhân quả đọc từ file; "online" = mỗi giờ huấn luyện ARIMA-60 trên
         # TPM quan sát được trong simulator (giờ đầu chưa có lịch sử -> dùng file)
@@ -62,6 +67,26 @@ class MilpGlobalArbiter(GlobalArbiter):
         self.forecast_mode = forecast_mode
         self.observed = defaultdict(lambda: defaultdict(float))     # (vùng, mô hình) -> phút -> token IW
         self.forecast_log = []
+        if peak_correction not in ("none", "fixed", "quantile"):
+            raise ValueError("peak_correction must be none, fixed or quantile")
+        if peak_correction == "quantile":
+            if long_term_scaling_interval != 3600:
+                raise ValueError("Quantile peak correction uses hourly ILP decisions")
+            if not 0 < peak_quantile <= 1:
+                raise ValueError("peak_quantile must be in (0, 1]")
+            if not (isinstance(peak_min_samples, int) and isinstance(peak_history_hours, int)
+                    and 1 <= peak_min_samples <= peak_history_hours):
+                raise ValueError("Require 1 <= peak_min_samples <= peak_history_hours (integers)")
+        if peak_correction == "fixed" and not (np.isfinite(peak_fixed_fraction) and peak_fixed_fraction >= 0):
+            raise ValueError("peak_fixed_fraction must be finite and non-negative")
+        self.peak_correction = peak_correction
+        self.peak_quantile = peak_quantile
+        self.peak_history_hours = peak_history_hours
+        self.peak_min_samples = peak_min_samples
+        self.peak_fixed_fraction = peak_fixed_fraction
+        self.previous_raw_peak = {}
+        self.peak_errors = defaultdict(deque)
+        self.ilp_peak_log = []
         self.epsilon = epsilon
         self.gpu_cost = gpu_cost
         self.startup_time = startup_time
@@ -91,6 +116,12 @@ class MilpGlobalArbiter(GlobalArbiter):
             rows.append({**r, "actual_peak_tpm": actual.max(), "actual_mean_tpm": actual.mean()})
         if rows:
             utils.save_dict_as_csv({k: [x[k] for x in rows] for k in rows[0]}, "forecast_log.csv")
+        if self.ilp_peak_log:
+            for row in self.ilp_peak_log:
+                if row["actual_iw_peak_tpm"] is None and clock() >= (row["start_minute"] + 60) * 60:
+                    region = None if row["region"] == "global" else row["region"]
+                    row["actual_iw_peak_tpm"] = self._observed_iw_peak(row["start_minute"], row["model"], region)
+            pd.DataFrame(self.ilp_peak_log).to_csv("ilp_peak_log.csv", index=False)
 
     def observe(self, region_id, model_name, tokens):
         """Load Predictor: cộng token đầu vào của request IW theo phút (gọi từ global router)."""
@@ -193,6 +224,44 @@ class MilpGlobalArbiter(GlobalArbiter):
         self.schedul_scaling_events(actions)
         logging.info(f"Start state: {self.current_allocations()}")
 
+    def _observed_iw_peak(self, start_minute, model, region):
+        regions = self.region_routers if region is None else [region]
+        observed = [self.observed.get((r, model), {}) for r in regions]
+        return max(sum(series.get(m, 0.0) for series in observed)
+                   for m in range(start_minute, start_minute + 60))
+
+    def _ilp_peak(self, start_minute, model, region, raw_peak, niw_buffer):
+        """Correct only the IW peak supplied to the ILP. region=None denotes the joint regional load."""
+        margin = 0.0
+        sample_count = 0
+        if self.peak_correction == "fixed":
+            margin = self.peak_fixed_fraction * raw_peak
+        elif self.peak_correction == "quantile":
+            key = (region, model)
+            previous = self.previous_raw_peak.get(key)
+            errors = self.peak_errors[key]
+            # The hour-zero forecast can use the warmup hour itself. Never train on that residual.
+            if previous is not None and previous[0] == start_minute - 60 and previous[0] >= 60:
+                actual_peak = self._observed_iw_peak(previous[0], model, region)
+                errors.append((previous[0], actual_peak - previous[1]))
+            while errors and errors[0][0] < start_minute - 60 * self.peak_history_hours:
+                errors.popleft()
+            self.previous_raw_peak[key] = (start_minute, raw_peak)
+            sample_count = len(errors)
+            if sample_count >= self.peak_min_samples:
+                margin = max(0.0, float(np.quantile([error for _, error in errors], self.peak_quantile)))
+
+        corrected = raw_peak + margin
+        target = corrected + niw_buffer
+        self.ilp_peak_log.append({
+            "hour": start_minute // 60, "start_minute": start_minute, "model": model,
+            "region": "global" if region is None else region, "actual_iw_peak_tpm": None,
+            "correction": self.peak_correction, "history_samples": sample_count,
+            "raw_iw_peak_tpm": raw_peak, "margin_tpm": margin, "corrected_iw_peak_tpm": corrected,
+            "niw_buffer_tpm": niw_buffer, "ilp_demand_tpm": target,
+        })
+        return target
+
     def get_ilp_forecast(self, path) -> List[List[List[int]]]:
         cur_time = clock()
         # get current allocation
@@ -205,24 +274,32 @@ class MilpGlobalArbiter(GlobalArbiter):
         current_allocation = current_allocation_transposed
         
         # §6.3: đỉnh dự báo ARIMA (TPM) trong cả giờ tới + β = 10% tải NIW nhận được trong giờ trước
-        minutes = range(int(cur_time // 60) * 60, int(cur_time // 60) * 60 + 3600, 60)
+        start_minute = int(cur_time // 60)
+        minutes = range(start_minute * 60, start_minute * 60 + 3600, 60)
         region_peak = [[0.0] * self.regions for _ in range(self.models)]
         series = [[] for _ in range(self.models)]
+        global_buffer = [0.0] * self.models
+        hour = int(cur_time // 3600)
         for j, region_id in enumerate(sorted(self.region_routers)):
             region_router = self.region_routers[region_id]
             for model_name in region_router.model_endpoint_routers.keys():
                 i = self.model_to_idx_mapping[model_name]
                 df = self.predict_hour(region_id, model_name, cur_time)
-                self.forecast_log.append({"hour": int(cur_time // 3600), "region": region_id, "model": model_name,
-                                          "mode": self.forecast_mode, "pred_peak_tpm": df["Predicted"].max() if len(df) else 0,
+                raw_peak = df["Predicted"].max() if len(df) else 0
+                self.forecast_log.append({"hour": hour, "region": region_id, "model": model_name,
+                                          "mode": self.forecast_mode, "pred_peak_tpm": raw_peak,
                                           "pred_mean_tpm": df["Predicted"].mean() if len(df) else 0})
                 dev = self.dev_df[region_id][model_name]
                 dev = dev[(dev["arrival_timestamp"] >= cur_time - 3600) & (dev["arrival_timestamp"] < cur_time)]
                 beta = NIW_BUFFER * dev["prompt_size"].sum() / 60
-                region_peak[i][j] = (df["Predicted"].max() if len(df) else 0) + beta
+                region_peak[i][j] = self._ilp_peak(start_minute, model_name, region_id, raw_peak, beta)
                 tpm = df.set_index("Time")["Predicted"].reindex(minutes, fill_value=0)
-                series[i].append(tpm + beta)
-        global_peak = [pd.concat(s_, axis=1).fillna(0).sum(axis=1).max() if s_ else 0 for s_ in series]
+                series[i].append(tpm)
+                global_buffer[i] += beta
+        global_peak = []
+        for i, regional_series in enumerate(series):
+            raw_peak = pd.concat(regional_series, axis=1).fillna(0).sum(axis=1).max() if regional_series else 0
+            global_peak.append(self._ilp_peak(start_minute, self.model_list[i], None, raw_peak, global_buffer[i]))
         logging.info(f"ILP region peak (TPM): {region_peak}, global peak: {global_peak}")
         return self.milp_allocator.get_ilp_allocations(current_allocation, region_peak, [float(g) for g in global_peak])
 

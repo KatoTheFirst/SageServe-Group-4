@@ -15,3 +15,11 @@ theta_file: data/theta_tps.csv
 # Load Predictor (§6.3): offline = dự báo nhân quả tính trước (traces/forecasts); online = huấn luyện ARIMA-60 mỗi giờ
 # trên tải quan sát trong simulator. Cả hai ghi forecast_log.csv (dự báo vs thực tế theo giờ).
 forecast_mode: offline
+
+# Hiệu chỉnh đỉnh IW trước ILP, tính theo TPM. Chuỗi ARIMA theo phút của LT-UA dùng dự báo gốc.
+peak_correction: none     # none | fixed | quantile
+peak_fixed_fraction: 0.1  # fixed: cộng tỉ lệ này vào đỉnh IW; độc lập với bộ đệm β của NIW
+# Giá trị thử cho quantile; dùng sai số của các giờ đã kết thúc, bỏ giờ warmup 0.
+peak_quantile: 0.9
+peak_history_hours: 24
+peak_min_samples: 4
