@@ -61,6 +61,9 @@ def kiem(R, dc):
     pt = re.search(r"^(\d+) passed in", open(f"{K}/pytest_421cdcd.txt", encoding="utf-8").read(), re.M)
     pf = re.search(r"failed|error", open(f"{K}/pytest_421cdcd.txt", encoding="utf-8").read(), re.I)
     mong.append(f"{pt.group(1)} passed, 0 lỗi" if pt and not pf else "pytest: không đạt hết")
+    # s4load Bloom TTFT P95 (chữ ở cột phân tích, ngoài đoạn claim): định dạng nghìn kiểu VN "20.753 s"
+    bl = float(re.search(r"^unified:iw_ttft_p95\s+([\d.]+)", open(f"{P}/s4load.txt", encoding="utf-8").read(), re.M).group(1))
+    mong.append(f"cho Bloom {round(bl):,} s (T48: 21.486 s)".replace(",", "."))
     loi += [f"không thấy trong RESULTS.md: {m}" for m in mong if m not in R]
     return len(mong), loi
 

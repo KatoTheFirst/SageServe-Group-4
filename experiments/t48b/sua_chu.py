@@ -127,7 +127,7 @@ RW = [
     ("R", "660 số trong RESULTS.md và `output/SO_DOI_V21.md` tính lại", "660 số trong RESULTS.md và bảng số đổi `SO_DOI_V21.md` (của phiên chạy lại v2.1, ngoài repo) tính lại"),
     # --- sửa sau đọc soát độc lập (agent riêng, 03/12/2026) ---
     ("R", "biên độ bài báo chỉ đạt ở những cấu hình làm xấu độ trễ (ARIMA, oracle_smooth Nov)",
-          "biên độ bài báo đạt ở những cấu hình làm xấu độ trễ (ARIMA, oracle_smooth Nov), và cả ở oracle_smooth trace chính (giữ độ trễ)"),
+          "biên độ bài báo đạt ở những cấu hình làm xấu độ trễ (ARIMA, oracle_smooth Nov), và cả ở hai cấu hình giữ độ trễ: oracle_smooth trace chính (cả ba chiến lược) và Nov oracle (chỉ LT-U)"),
     ("R", "T48: vi phạm IW Llama-2 cả ngày LT-UA", "T48b: vi phạm IW Llama-2 cả ngày LT-UA"),
     ("R", "`week` T48, khối 3 h", "`week` T48b, khối 3 h"),
     ("R", "(TTFT P95 Llama-2 10,2–74 s)", "(TTFT P95 Llama-2 9,1–74 s)", "dai_ttft_lt"),
