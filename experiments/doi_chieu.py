@@ -1,10 +1,10 @@
-"""Đối chiếu số v2.1 trong RESULTS.md và output/SO_DOI_V21.md với output của analyze_s4.py / analyze_oracle.py / analyze_sched.py / analyze_waste.py
+"""Đối chiếu số v2.1 trong RESULTS.md và docs/bang_chung/SO_DOI_V21.md với output của analyze_s4.py / analyze_oracle.py / analyze_sched.py / analyze_waste.py
 trên kết quả v21. Mỗi claim = (file, đoạn chữ nguyên văn, danh sách giá trị tính lại; None = bỏ qua số đó, vd. số v2 hay số trong nhãn).
 Số trong đoạn được tách theo thứ tự; lệch cho phép = nửa đơn vị chữ số cuối đang hiển thị (làm tròn hiển thị).
 Dùng: python experiments/doi_chieu.py <repo> <thư mục phan_tich> [<gốc v21> [<gốc sens>]]   -> in danh sách, mã thoát 1 nếu có số sai/không tìm thấy đoạn.
 <thư mục phan_tich> chứa đầu ra analyze_*.py (compare_with_paper.csv…, sens/SENSITIVITY.csv, sens/burst_cut.txt, sens/h100_cut.txt);
 <gốc v21> mặc định là thư mục cha của <thư mục phan_tich> (có ram_dinh_theo_bai.json); <gốc sens> (chứa sens/, sens2/) mặc định = <gốc v21>.
-output/SO_DOI_V21.md không có trên repo: thiếu file thì bỏ qua claim của nó (in số claim bỏ qua).
+docs/bang_chung/SO_DOI_V21.md (bảng số đổi v2.1; trước 03/12/2026 nằm ngoài repo): thiếu file thì bỏ qua claim của nó (in số claim bỏ qua).
 Chạy qua experiments/chay_phan_tich.py (CLAUDE.md luật 9).
 Giai đoạn 5: thêm claim nhóm B vào CLAIMS_B rồi chạy lại."""
 import io
@@ -21,7 +21,7 @@ if len(sys.argv) < 3:
 REPO, P = sys.argv[1], sys.argv[2]
 V21 = sys.argv[3] if len(sys.argv) > 3 else os.path.dirname(os.path.abspath(P))
 SENS_ROOT = sys.argv[4] if len(sys.argv) > 4 else V21
-RES, SO = f"{REPO}/RESULTS.md", f"{REPO}/output/SO_DOI_V21.md"
+RES, SO = f"{REPO}/RESULTS.md", f"{REPO}/docs/bang_chung/SO_DOI_V21.md"
 B, L2, L31, L32 = "bloom-176b", "llama2-70b", "llama3.1-8b", "llama3.2-3b"
 MODELS = [B, L2, L31, L32]
 PAPER = {"lt_i": 24.21, "lt_u": 19.65, "lt_ua": 23.38}      # §7.2.1, tiết kiệm Llama-2 %

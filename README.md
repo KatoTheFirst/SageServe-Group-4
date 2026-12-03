@@ -29,11 +29,12 @@ Khi mở terminal mới, kích hoạt lại môi trường (`source .venv/Script
 
 ### 2. Lấy số cho bài tuần
 
-- **Số chính thức nằm ở [RESULTS.md](RESULTS.md)** (bản v2.1, code ở tag `v2.1-fix`). Chép số từ đó và ghi nguồn là tên dòng RESULTS. Không cần chạy lại nếu chỉ lấy số.
-- **Không dùng số, hình hay notebook cũ trước v2.1** (bài Tuần 5/6 trên code v2): cooldown đã sửa nên các dòng tiết kiệm Llama-2 đổi khoảng 5–9,5 điểm.
-- Dòng nào còn ghi **"(số v2, chờ chạy lại v2.1)"** (ba dòng `week`) thì chưa có số mới; nếu dùng, ghi rõ là số v2.
+- **Kết quả hiện hành là T48b, ở [RESULTS.md](RESULTS.md)** (và [SENSITIVITY.md](SENSITIVITY.md)): chạy lại trên main `421cdcd` với hai sửa đổi so với T48: router trong vùng đếm token còn lại theo `prompt1` (D41) và phép so tải thực/dự báo của LT-UA theo phương án E (D45). RESULTS giữ cột T48, v2.1 để so; nhiễu theo seed trên `lt` ở D48. Chép số từ RESULTS và ghi nguồn là tên dòng RESULTS. Không cần chạy lại nếu chỉ lấy số.
+- **Chạy lại phần tái hiện: checkout tag `t48b-ket-qua`** (= commit `421cdcd`, code đã chạy T48b): `git checkout t48b-ket-qua`. Bộ kiểm `experiments/t48b/` và tài liệu viết sau đó nằm trên `main`.
+- **Không dùng số, hình hay notebook của các bản cũ (v2, v2.1, T48) làm số hiện hành** (bài Tuần 5/6 chạy trên code v2). Số các bản cũ chỉ dùng để so, và phải ghi rõ bản; RESULTS giữ cột v2.1, T48 cho việc này.
+- Mọi họ thí nghiệm trong bảng dưới đều đã có số T48b, trừ β và `reactive_literal` (chỉ có số v2; RESULTS mục "Hạn chế").
 
-Bảng dưới: tên thí nghiệm là tên dùng trong `experiments/run.sh`. Thời gian và RAM lấy từ nhật ký đợt chạy v2.1 (7–8/11/2026, laptop 12 nhân, 16 GB RAM, chạy chung 2–8 bài nên một bài chạy một mình có thể nhanh hơn). "không ghi": đợt đó không đo RAM từng bài.
+Bảng dưới: tên thí nghiệm là tên dùng trong `experiments/run.sh`. Thời gian và RAM là số tham khảo từ nhật ký đợt chạy v2.1 (7–8/11/2026, laptop 12 nhân, 16 GB RAM, chạy chung 2–8 bài nên một bài chạy một mình có thể nhanh hơn). "không ghi": đợt đó không đo RAM từng bài.
 
 | Thí nghiệm (`run.sh`) | Mục bài báo | Dòng RESULTS | Đầu việc Plan | Thời gian 1 bài | RAM đỉnh 1 bài |
 |---|---|---|---|---|---|
@@ -44,11 +45,11 @@ Bảng dưới: tên thí nghiệm là tên dùng trong `experiments/run.sh`. Th
 | `sched` (8 bài) | §7.2.6, Fig. 15 | §7.2.6 (4 dòng) | – | 10 phút | không ghi |
 | `nov2024` (4 bài) | §7.2.7 (Nov 2024) | §7.2.7, Nov 2024 (2 dòng) | – | 47–76 phút | không ghi |
 | `burst` (4 bài) | §7.2.7, Fig. 16a | §7.2.7, Fig. 16a; §7.2.7 burst | T49 | 55–75 phút | 1,68–2,38 GB |
-| `week` (4 bài) | §7.2.7, Fig. 16b | §7.2.7 cả tuần (3 dòng, số v2) | T46 | chưa chạy ở v2.1 (v2: 9,0–11,4 giờ, 4 bài song song) | 3,68 GB (đo thử 45 phút đầu) |
+| `week` (4 bài) | §7.2.7, Fig. 16b | §7.2.7 cả tuần (3 dòng) | T46 | T48b: 2,7–2,9 giờ (4 bài chạy tuần tự) | T48b: 2,60–4,46 GB |
 | `h100` (4 bài) | Phụ lục A | Phụ lục A: A100 so với H100 | – | 40–52 phút | 1,01–1,55 GB |
 | `niw_ratio` (8 bài) | Phụ lục A | Phụ lục A: IW:NIW | – | 9:1: 35–45 phút; 1:1: 91–96 phút | 9:1: 1,03–1,21 GB; 1:1: 1,97–3,38 GB |
 | `oracle` (12 bài) | không có (chẩn đoán dự báo) | các dòng "oracle", "oracle_smooth" | T47 | 37–77 phút | không ghi |
-| `beta`, `s4load`, `literal` | không có (chẩn đoán) | β; Table 1 theo mức tải §4; Reactive đúng chữ | T32, T46 | chưa chạy ở v2.1 (số v2) | – |
+| `beta`, `s4load`, `literal` | không có (chẩn đoán) | β; Table 1 theo mức tải §4; Reactive đúng chữ | T32, T46 | `s4load`: T48b 2,7 giờ; `beta`, `literal`: chỉ có số v2 | `s4load`: T48b 2,37 GB |
 | `sens`, `sens2` (lệnh `bash experiments/run_sens.sh sens\|sens2 <thư mục>`) | độ nhạy (Pha 3) | [SENSITIVITY.md](SENSITIVITY.md); §7.2.7 bản cắt; Phụ lục A khởi động 1200 s | T46 | sens 6–24 phút; sens2 14–27 phút | sens 0,37–0,81 GB; sens2 0,54–1,11 GB |
 
 ### 3. Khi cần tự chạy một thí nghiệm
@@ -110,9 +111,11 @@ python experiments/runner.py --config experiments/configs/<tên>.yaml --out <th�
 - [REPRODUCE.md](REPRODUCE.md): chạy lại toàn bộ (trace, θ, tham số, mọi thí nghiệm).
 - [docs/TRACE_SPEC.md](docs/TRACE_SPEC.md): đặc tả trace và các cổng T1–T9 (đóng băng 2/11/2026, D1).
 - [docs/PLAN_MAPPING.md](docs/PLAN_MAPPING.md): đầu việc Plan 12 tuần ↔ file trong repo.
+- [docs/LTUA_VS_LTU.md](docs/LTUA_VS_LTU.md): T48b, vì sao LT-UA (E) và LT-U khác nhau ở Llama-2 trên `lt` khi luật tỉ lệ không quyết định ở Llama-2 (chỉ đọc; dẫn từ RESULTS mục 6).
 - [CLAUDE.md](CLAUDE.md): luật làm việc của dự án.
-- [docs/REPORT.md](docs/REPORT.md): báo cáo nhóm, bản nháp (số chưa đối chiếu v2.1).
+- [docs/REPORT.md](docs/REPORT.md): báo cáo nhóm, bản nháp cũ (số theo bản trước T48b, chưa cập nhật; số hiện hành ở RESULTS.md).
 - [docs/nhat_ky/](docs/nhat_ky/): nhật ký các phiên (kế hoạch dọn ổ, kiểm kê Pha 0), giữ để truy vết.
+- [docs/bang_chung/](docs/bang_chung/): tài liệu làm bằng chứng mà DECISIONS dẫn tới (tiêu chí ghi trước D37, D37b, D44–D46; quyết định nhóm D30; nhật ký sửa lỗi; kiểm tra tuần 6–7; bảng số đổi v2.1). Chép nguyên từ thư mục bài tuần ngày 03/12/2026, chỉ đổi đường dẫn; `<bài tuần>/…` trong các file này và trong DECISIONS là thư mục bài tuần của nhóm, ngoài repo. Script đi kèm: `experiments/thay_gop_y/`, `experiments/ilp100/`, `experiments/t27_chay_lai/`. Nguồn, ngày và sha256 của bản gốc: [docs/bang_chung/NGUON.md](docs/bang_chung/NGUON.md).
 
 ---
 
@@ -120,10 +123,10 @@ python experiments/runner.py --config experiments/configs/<tên>.yaml --out <th�
 
 Code trong repo đã được sửa để chạy theo bài báo SageServe (arXiv 2502.14617v3).
 
-### Trạng thái hiện tại (Pha 0–6 xong, 4/11/2026)
+### Trạng thái hiện tại (T48b, 03/12/2026)
 
 - **Trace:** mọi thí nghiệm dùng trace v2 (`traces/SHA256SUMS_v2`), sinh từ v1 bằng `make_trace_v2.py` để qua các cổng của [docs/TRACE_SPEC.md](docs/TRACE_SPEC.md).
-- **Kết luận chính** (nguyên văn từ [RESULTS.md](RESULTS.md)): "hướng của bài báo đứng được (khi dự báo tốt), biên độ thì không tái lập được; bài báo không cho sai số dự báo đỉnh, nên không biết bao nhiêu trong 20–24% đến từ cùng cơ chế (loại C)."
+- **Kết luận chính** (trích [RESULTS.md](RESULTS.md), dòng chính §7.2.1–7.2.2 và mục Hạn chế): "9/18 đạt theo Llama-2"; "Hướng của bài báo chỉ đứng khi dự báo đủ gần tải thực"; "Kết luận tiết kiệm phụ thuộc θ."
 - **Số liệu và chấm điểm từng tuyên bố:** [RESULTS.md](RESULTS.md). **Quyết định và bằng chứng:** [DECISIONS.md](DECISIONS.md). **Đối chiếu với Plan 12 tuần:** [docs/PLAN_MAPPING.md](docs/PLAN_MAPPING.md).
 - **Lấy trace:** xem mục "Lấy trace v2" ngay bên dưới.
 - **Chạy:** `PY=<python> RESULTS_ROOT=<thư mục> bash experiments/run.sh <tên>`; mỗi dòng của RESULTS.md ghi lệnh chạy và lệnh phân tích. So hai bài: `python experiments/compare_runs.py <A> <B>`.

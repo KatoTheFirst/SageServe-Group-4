@@ -9,7 +9,7 @@
 
 Phần dưới là kế hoạch gốc, giữ nguyên để đối chiếu.
 
-**Phạm vi:** thư mục kết quả ngoài git: `D:/SageServe_results` và `E:/SageServe_Chuyên đề TT&MMT/results` (ignored). Không xét `E:/SageServe_results_p5`, nơi 12 bài Pha 5 đang chạy (đã kiểm tiến trình python lúc lập kế hoạch). Không xét file do git theo dõi, `traces/`, `data/`, `output/`, `*.md`, `*.patch`. Thư mục `__pycache__`, `.pytest_cache` chỉ vài trăm KB nên bỏ qua.
+**Phạm vi:** thư mục kết quả ngoài git: `D:/SageServe_results` và `E:/SageServe_Chuyên đề TT&MMT/results` (ignored). Không xét `E:/SageServe_results_p5`, nơi 12 bài Pha 5 đang chạy (đã kiểm tiến trình python lúc lập kế hoạch). Không xét file do git theo dõi, `traces/`, `data/`, `<bài tuần>/`, `*.md`, `*.patch`. Thư mục `__pycache__`, `.pytest_cache` chỉ vài trăm KB nên bỏ qua.
 
 **Cách lập:**
 - Kiểm kê chỉ đọc bằng `inventory.py`. Một "bài" là thư mục có `.hydra`. Bài "đủ" khi `summary/` không rỗng và file `.out` đi kèm (nếu có) chứa `TraceSimulator completed`.
