@@ -33,7 +33,7 @@ def sua(s, a, b):
     return s.replace(a, b)
 
 
-pre = sua(pre, 'RES, SO = f"{REPO}/RESULTS.md", f"{REPO}/output/SO_DOI_V21.md"', 'RES, SO = DC_RES, "<SO_DOI không dùng cho T48>"')
+pre = sua(pre, 'RES, SO = f"{REPO}/RESULTS.md", f"{REPO}/docs/bang_chung/SO_DOI_V21.md"', 'RES, SO = DC_RES, "<SO_DOI không dùng cho T48>"')
 pre = sua(pre, 'SEN, SR = f"{REPO}/SENSITIVITY.md", SENS_ROOT', 'SEN, SR = DC_SEN, SENS_ROOT')
 # BOUND ghi cứng số v2.1 → True ở đây; thay bằng kiểm chuỗi (THAY_CHU) sau khi nạp
 for a in ['ML[2] == 14098 and ML[1] == 11340', 'MN[5] == [8, 9, 10, 11, 14] and MN[2] == 108278 and MN[1] == 117095',

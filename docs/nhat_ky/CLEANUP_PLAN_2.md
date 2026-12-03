@@ -2,7 +2,7 @@
 
 Phạm vi quét: `D:/SageServe_results`, `E:/SageServe_results_p5`, `results/` của repo (ignored), file untracked/ignored khác của repo, worktree `E:/SageServe_wt_literal`, `E:/pha56_untracked.tar.gz`, scratchpad của phiên. Kiểm kê: 736 thư mục bài chạy, 129,1 GB. Trước khi dọn: D: trống 14,8 GB, E: trống 20,3 GB.
 
-Không đụng (Luật 1): `traces/` (v1, v2, archive, forecasts) và mọi `SHA256SUMS*`; dữ liệu thô Azure / ServeGen; `third_party/fork_trace_sim/` (kể cả `__pycache__` trong đó); `data/`; mọi `.py`, `.sh`, `.yaml`, `tests/`. Ngoài phạm vi, không đụng: `E:/tmp` (3 file sqlite ngày 20/10, không rõ nguồn gốc, không thuộc dự án), `output/`, PDF, xlsx.
+Không đụng (Luật 1): `traces/` (v1, v2, archive, forecasts) và mọi `SHA256SUMS*`; dữ liệu thô Azure / ServeGen; `third_party/fork_trace_sim/` (kể cả `__pycache__` trong đó); `data/`; mọi `.py`, `.sh`, `.yaml`, `tests/`. Ngoài phạm vi, không đụng: `E:/tmp` (3 file sqlite ngày 20/10, không rõ nguồn gốc, không thuộc dự án), `<bài tuần>/`, PDF, xlsx.
 
 ## Danh sách GIỮ (loại K)
 
@@ -55,7 +55,7 @@ Tổng: K 77,0 GB; R 52,2 GB (đề xuất xóa ≈ 45,5 GB; đề xuất giữ 
 - 4/11 loại R (người dùng duyệt, đã kiểm không có tiến trình python):
   - XÓA mọi mục "Đề xuất xóa" ở bảng R, trừ `E:/pha56_untracked.tar.gz`. Tổng 24 mục, 58,57 GB (10⁹ byte). Số này lớn hơn 45,5 GB ở bảng vì bảng chỉ đo thư mục bài chạy, không tính log `.out` đứng cạnh.
   - Trước khi xóa, mỗi bài được chép `summary/`, `.hydra/`, `sage_env.txt` (nếu có) và `.out` (rút còn 100 dòng đầu, 100 dòng cuối) sang `D:/SageServe_results/_archive_summaries/`; các file lẻ của `results/` được chép nguyên. Nhật ký: `cleanup_2026-11-04.log`. Thư mục lưu tăng 70 MB → 129 MB.
-  - GIỮ `E:/pha56_untracked.tar.gz`: đây là bản sao lưu duy nhất ngoài repo của `output/`. Đã chuyển sang `D:/SageServe_results/_archive_summaries/`, sha256 trước và sau khi chuyển trùng nhau (`038fb57d…`).
+  - GIỮ `E:/pha56_untracked.tar.gz`: đây là bản sao lưu duy nhất ngoài repo của `<bài tuần>/`. Đã chuyển sang `D:/SageServe_results/_archive_summaries/`, sha256 trước và sau khi chuyển trùng nhau (`038fb57d…`).
   - GIỮ `theta_bench`, `v2/cut`, `results/nv2`, `results/nv2_6h`. Không đụng `niw9/compare`, `scale5/compare`, `results/{_diag,_truoc_sua_cua_so,_truoc_sua_spinup}`: các mục này không có trong bảng R. Không đụng `E:/tmp`.
   - Trống thực tế (GiB, cùng đơn vị dòng trên) sau khi xóa và sau Bước 5: C: 9,42; D: 50,95; E: 37,46.
 - 4/11 Bước 5 (ghi ở D24): pytest 89/89; `sha256sum -c` 13/13 và 15/15 OK, `SHA256SUMS_archive` 0/1 như đã biết từ D19. Chạy lại `s4` (2 bài) và `lt/lt_u` vào `D:/SageServe_results/v2/verify_d24` (1,56 GiB, GIỮ làm bằng chứng): `compare_runs.py` cho TRÙNG cả 3 bài; số của RESULTS.md khớp.

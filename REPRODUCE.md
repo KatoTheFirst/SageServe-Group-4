@@ -76,7 +76,7 @@ Dữ liệu thô: `python download_azure_traces.py`, `python download_servegen.p
 simulator khi đó không phải co giãn và mọi chiến lược ra kết quả trùng nhau (đã kiểm: kể cả 12M request/ngày). Nhân output
 IW x16 (trung vị 304, 79% vẫn < 1k – đúng §3/Fig. 10) là mức nhỏ nhất qua cổng **G10** (đo trực tiếp:
 `python check_g10.py results/<bài Reactive>` – Bloom, Llama-2 cần ≥ 4 instance lúc cao điểm ở mọi vùng; x4, x8 trượt).
-Trong từng tầng, output gần như không đổi theo giờ (IW-F trung vị ~128, IW-N ~624), nhưng tỉ lệ hai tầng đổi mạnh: IW-N chiếm 89% lúc 8h, 41% lúc 20h. Tỉ lệ output/input vì vậy dao động 0,29–0,63 trong ngày, nhiều khả năng lớn hơn trace thật của bài báo (chưa đối chiếu được). Trace thứ hai phẳng (0,11–0,12).
+Trong từng tầng, output gần như không đổi theo giờ (IW-F trung vị ~128, IW-N ~624), nhưng tỉ lệ hai tầng đổi mạnh: IW-N chiếm 89% lúc 8h, 41% lúc 20h. Tỉ lệ output trên input vì vậy dao động 0,29–0,63 trong ngày, nhiều khả năng lớn hơn trace thật của bài báo (chưa đối chiếu được). Trace thứ hai phẳng (0,11–0,12).
 
 **θ cho ILP** (§2.1 "input TPS achieved at a target latency"; §5 "by benchmarking"):
 `python benchmark_theta.py <trace> <controller 1 vùng> <file θ> --out <thư mục> [--hour H] [--models ...]`. 6 instance cố định, không co giãn, Poisson, tăng tải đến khi TTFT P95 của IW vượt Table 1 (Bloom 12,9 s; Llama-2 34,5 s; Llama-3.x 1 s). Trần thang tải là tổng tải IW giờ cao nhất: trên đó 1 instance đã đủ, θ không còn ảnh hưởng ILP.
@@ -89,7 +89,7 @@ Trong từng tầng, output gần như không đổi theo giờ (IW-F trung vị
 | Chính, H100 (`data/theta_tps_h100.csv`) | giờ 8 | 462,24 | 1361,78 | ≥ 4440,89 | ≥ 476,84 |
 | Thứ hai, A100 (`data/theta_tps_fork.csv`) | cả ngày | 1126,8 | 3107,76 | ≥ 6938,89 | ≥ 2273,74 |
 
-"≥" là chưa trượt ở mức cao nhất đã đo. Bloom và Llama-2 của trace chính đo ở giờ có tỉ lệ output/input cao nhất; đây là lựa chọn của bản tái hiện vì bài báo không nói tỉ lệ nào. θ đo theo tỉ lệ cả ngày (Bloom 528, Llama-2 1315) làm hỏng SLA: Llama-2 LT-U TTFT P95 7073 s, vi phạm IW 53%. θ của Bloom và Llama-2 vẫn cao hơn §2.1 (50–177, 68–293), nguyên nhân chưa kiểm chứng.
+"≥" là chưa trượt ở mức cao nhất đã đo. Bloom và Llama-2 của trace chính đo ở giờ có tỉ lệ output trên input cao nhất; đây là lựa chọn của bản tái hiện vì bài báo không nói tỉ lệ nào. θ đo theo tỉ lệ cả ngày (Bloom 528, Llama-2 1315) làm hỏng SLA: Llama-2 LT-U TTFT P95 7073 s, vi phạm IW 53%. θ của Bloom và Llama-2 vẫn cao hơn §2.1 (50–177, 68–293), nguyên nhân chưa kiểm chứng.
 
 `analyze_capacity.py` (TPS/instance khi bộ nhớ 60–80%) là cách đo cũ, không còn dùng cho ILP.
 

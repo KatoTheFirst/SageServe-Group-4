@@ -95,6 +95,8 @@ def dung(RB, SB, ma, mb, mc):
     w("")
     w("**Phạm vi (D47):** T48b = router `prompt1` (D41: “token còn lại” = prompt + 1, chỉ dùng thông tin biết lúc quyết định) + LT-UA phương án E (D45: so token cộng dồn từ đầu cửa sổ 20 phút, chỉ khi đã ≥ 60 s và ≥ 5 request IW); KHÔNG D46 (bảng hiệu năng, θ giữ như T48). Code main `421cdcd`, mô phỏng trùng `ff29fe6` nên `lt` = 4 bài bậc 2; các họ khác chạy mới vào `E:/SageServe_results_t48b/full/` (bản nhìn `E:/SageServe_t48b_view`). Luật chấm ✔/½/✘ giữ như T48 (Pha 1).")
     w("")
+    w("**Chạy lại phần tái hiện:** checkout tag `t48b-ket-qua` (= `421cdcd`, code đã chạy T48b): `git checkout t48b-ket-qua`, rồi chạy theo lệnh ở từng dòng bên dưới. Bộ kiểm `experiments/t48b/` và các tài liệu sau đó nằm trên `main`.")
+    w("")
     w("**Cách đọc:** mục 1–9 là phần mới của T48b. Sau đường kẻ là bảng chấm và phân tích đầy đủ, số T48b: chữ của RESULTS T48 với mọi số trong các đoạn claim của `doi_chieu_t48` thay bằng số T48b (`experiments/t48b/doi_chieu_t48b.py viet`), cộng các chỗ sửa chữ ở câu không còn đúng (`experiments/t48b/sua_chu.py`; trong đoạn claim chỉ đổi chữ, dãy số giữ nguyên trừ một dải được duyệt). Các mục lịch sử (“Khác biệt v2.1 → T48”, “Phụ lục: góp ý của thầy”, các mục cũ của “Kiểm tra cuối”) giữ như T48; “Phụ lục: θ theo cận trên bài báo” mang số T48b. Cột “v2.1” giữ để so như ở T48; RESULTS T48 đầy đủ ở git `421cdcd`. Trên `lt` (1 ngày, ARIMA), đuôi độ trễ ghi kèm D48 (trung bình [min–max] theo 5 seed) bên cạnh số seed 0.")
     w("")
     w("## 1. Bảng chính: bài báo | T48 | T48b")

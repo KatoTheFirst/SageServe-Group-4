@@ -1,6 +1,6 @@
 # STATUS – kiểm kê Pha 0 (2/11/2026)
 
-**Git:** nhánh `group4`, đi trước `group4/main` 2 commit (`3e75138`, `27345e2`), chưa đẩy. Thêm `REPORT.md`, `output/`, PDF, Excel chưa theo dõi và không commit.
+**Git:** nhánh `group4`, đi trước `group4/main` 2 commit (`3e75138`, `27345e2`), chưa đẩy. Thêm `REPORT.md`, `<bài tuần>/`, PDF, Excel chưa theo dõi và không commit.
 
 **Test:** `python -m pytest` → 51 passed (5 phút 14 giây), trên code trước Pha 1.
 

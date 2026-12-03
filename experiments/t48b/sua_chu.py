@@ -124,7 +124,7 @@ RW = [
           "Khi burst nằm ngoài, LT-UA lại trùng LT-U như v2, v2.1 (bảng); bản trước khác, khả dĩ do D38 (LT-UA tăng thêm khi tải vượt xa dự báo, cả ngoài cửa sổ 20 phút cuối giờ), nay cách so E chỉ áp trong cửa sổ."),
     ("S", "Tắt luật ≤ 0,5× nay đổi kết quả chút ít", "Tắt luật ≤ 0,5× nay không đổi kết quả"),
     ("S", "A100 nay hơn H100 −2,3 điểm (v2.1:", "A100 nay kém H100 (chênh có dấu −2,3 điểm), như v2.1 ("),
-    ("R", "660 số trong RESULTS.md và `output/SO_DOI_V21.md` tính lại", "660 số trong RESULTS.md và bảng số đổi `SO_DOI_V21.md` (của phiên chạy lại v2.1, ngoài repo) tính lại"),
+    ("R", "660 số trong RESULTS.md và `output/SO_DOI_V21.md` tính lại", "660 số trong RESULTS.md và bảng số đổi v2.1 `docs/bang_chung/SO_DOI_V21.md` tính lại"),
     # --- sửa sau đọc soát độc lập (agent riêng, 03/12/2026) ---
     ("R", "biên độ bài báo chỉ đạt ở những cấu hình làm xấu độ trễ (ARIMA, oracle_smooth Nov)",
           "biên độ bài báo đạt ở những cấu hình làm xấu độ trễ (ARIMA, oracle_smooth Nov), và cả ở hai cấu hình giữ độ trễ: oracle_smooth trace chính (cả ba chiến lược) và Nov oracle (chỉ LT-U)"),
