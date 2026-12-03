@@ -4,13 +4,15 @@ kiem: đoạn chữ lấy từ <tiền tố>.doan.json (đoạn T48b, sau sua_ch
   (a) lỗi số (phải 0);
   (b) kết quả thay đổi: BOUND đặt cho T48 nay sai trên T48b – phải ĐÚNG bằng tập KQ_THAY_DOI (2 điều kiện), thừa hay thiếu đều là lỗi;
   (c) 7 điều kiện v2.1, (d) BOUND mô tả T48 – chỉ báo;
-  (e) mọi cụm "D48, n seed, …" tính lại từ d48_nhieu.json; (f) phần đầu (trước dòng ---) sinh lại bằng dau_t48b.dung và phải trùng từng ký tự.
+  (e) mọi cụm "D48, n seed, …" tính lại từ d48_nhieu.json; (f) phần đầu (trước dòng ---) sinh lại bằng dau_t48b.dung và phải trùng từng ký tự;
+  (g) số đếm ở "Chạy" và "Kiểm tra cuối" tính lại từ INDEX.csv/log/bản ghi phép kiểm (kiem_dem_t48b.py), và không còn mẫu f-string chưa thế.
 Dùng (cwd = repo):
   python experiments/t48b/doi_chieu_t48b.py viet <ra RESULTS> <ra SENSITIVITY>
   python experiments/t48b/doi_chieu_t48b.py kiem <RESULTS> <SENSITIVITY> [tiền tố json, mặc định = RESULTS] [--nhom_ra <json>]"""
 import json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dau_t48b  # noqa: E402
+import kiem_dem_t48b  # noqa: E402
 
 REPO = os.getcwd()
 P48, P48B = "E:/SageServe_results_t48m/phan_tich", "E:/SageServe_results_t48b/full/_phan_tich"
@@ -114,6 +116,10 @@ else:
     sv = g["g"]["sv"]
     CLAIM_THAY = {   # đoạn claim đổi SỐ ở sua_chu.py (được duyệt): giá trị tính lại ở đây, không lấy từ chữ
         "dai_lt_arima": lambda: (lambda v: [max(v), min(v)])([sv("lt", s, "ARIMA") for s in ("lt_i", "lt_u", "lt_ua")]),
+        # sửa sau đọc soát 03/12: dải TTFT P95 Llama-2 ARIMA `lt` lấy min–max thật của 3 LT (LT-UA 9,11 s thấp nhất); hiệu LT-UA − LT-U Fig. 16b lấy dòng tổng kết (trước: hiệu hai số đã làm tròn)
+        "dai_ttft_lt": lambda: (lambda v: [min(v), max(v)])([g["g"]["ob"]("lt", s, "ARIMA", "ttft_p95_l2") for s in ("lt_i", "lt_u", "lt_ua")]),
+        "dai_ttft_lt_r": lambda: (lambda v: [min(v), max(v), g["g"]["ob"]("lt", "reactive", "-", "ttft_p95_l2")])([g["g"]["ob"]("lt", s, "ARIMA", "ttft_p95_l2") for s in ("lt_i", "lt_u", "lt_ua")]),
+        "hieu_f16b": lambda: [float(x) for k in ("ngày thường", "cuối tuần") for x in re.search(rf"LT-UA − LT-U {k}: P95 gộp ([-+\d.]+) s, trung vị khối 3 h ([-+\d.]+) s", open(f"{P48B}/week4_fig16b.txt", encoding="utf-8").read()).groups()],
     }
     p_thay = P + ".claim_thay.json"
     thay = {int(k): v for k, v in json.load(open(p_thay, encoding="utf-8")).items()} if os.path.exists(p_thay) else {}
@@ -196,6 +202,20 @@ else:
     print(f"(f) PHẦN ĐẦU sinh lại: " + ("không có phần đầu (bỏ qua)" if not co_dau else f"{len(f_loi)} sai"))
     for x in f_loi:
         print("    -", x)
-    tong = len(a_loi) + len(b_loi) + len(e_loi) + len(f_loi)
+    # (g) số đếm "Chạy"/"Kiểm tra cuối" tính lại từ INDEX.csv, log, bản ghi phép kiểm (chỉ khi có phần đầu = bản cuối)
+    g_loi = []
+    if co_dau:
+        n_g, g_loi = kiem_dem_t48b.kiem(texts["RESULTS.md"], {"a_so": a_so, "n_td": len(kq_td), "n48": n48,
+                                       "v21": f"{sum(1 for _, v in b_doi if v)}/{len(b_doi)}", "mo_ta": f"{sum(1 for _, v in c_mt if v)}/{len(c_mt)}"})
+        print(f"(g) SỐ ĐẾM Chạy/Kiểm tra cuối: {n_g} mục, {len(g_loi)} sai")
+        for x in g_loi:
+            print("    -", x)
+    # bản mẫu f-string chưa thế (lỗi 03/12: thiếu tiền tố f)
+    mau = [f"{k}: mẫu chưa thế: {m}" for k, tx in texts.items() for m in re.findall(r"\{[A-Za-z_]\w*\(.{0,40}", tx)]
+    print(f"    mẫu f-string chưa thế: {len(mau)}")
+    for x in mau:
+        print("    -", x)
+    g_loi += mau
+    tong = len(a_loi) + len(b_loi) + len(e_loi) + len(f_loi) + len(g_loi)
     print("KẾT LUẬN:", f"0 lỗi số; kết quả thay đổi đúng {len(KQ_THAY_DOI)} BOUND" if not tong else f"{tong} lỗi")
     sys.exit(1 if tong else 0)

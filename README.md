@@ -29,7 +29,7 @@ Khi mở terminal mới, kích hoạt lại môi trường (`source .venv/Script
 
 ### 2. Lấy số cho bài tuần
 
-- **Số chính thức nằm ở [RESULTS.md](RESULTS.md)** (bản v2.1, code ở tag `v2.1-fix`). Chép số từ đó và ghi nguồn là tên dòng RESULTS. Không cần chạy lại nếu chỉ lấy số.
+- **Kết quả hiện hành là T48b, ở [RESULTS.md](RESULTS.md)** (và [SENSITIVITY.md](SENSITIVITY.md)): chạy lại trên main `421cdcd` với hai sửa đổi so với T48: router trong vùng đếm token còn lại theo `prompt1` (D41) và phép so tải thực/dự báo của LT-UA theo phương án E (D45). RESULTS giữ cột T48, v2.1 để so; nhiễu theo seed trên `lt` ở D48. Chép số từ RESULTS và ghi nguồn là tên dòng RESULTS. Không cần chạy lại nếu chỉ lấy số.
 - **Không dùng số, hình hay notebook cũ trước v2.1** (bài Tuần 5/6 trên code v2): cooldown đã sửa nên các dòng tiết kiệm Llama-2 đổi khoảng 5–9,5 điểm.
 - Dòng nào còn ghi **"(số v2, chờ chạy lại v2.1)"** (ba dòng `week`) thì chưa có số mới; nếu dùng, ghi rõ là số v2.
 
@@ -110,6 +110,7 @@ python experiments/runner.py --config experiments/configs/<tên>.yaml --out <th�
 - [REPRODUCE.md](REPRODUCE.md): chạy lại toàn bộ (trace, θ, tham số, mọi thí nghiệm).
 - [docs/TRACE_SPEC.md](docs/TRACE_SPEC.md): đặc tả trace và các cổng T1–T9 (đóng băng 2/11/2026, D1).
 - [docs/PLAN_MAPPING.md](docs/PLAN_MAPPING.md): đầu việc Plan 12 tuần ↔ file trong repo.
+- [docs/LTUA_VS_LTU.md](docs/LTUA_VS_LTU.md): T48b, vì sao LT-UA (E) và LT-U khác nhau ở Llama-2 trên `lt` khi luật tỉ lệ không quyết định ở Llama-2 (chỉ đọc; dẫn từ RESULTS mục 6).
 - [CLAUDE.md](CLAUDE.md): luật làm việc của dự án.
 - [docs/REPORT.md](docs/REPORT.md): báo cáo nhóm, bản nháp (số chưa đối chiếu v2.1).
 - [docs/nhat_ky/](docs/nhat_ky/): nhật ký các phiên (kế hoạch dọn ổ, kiểm kê Pha 0), giữ để truy vết.

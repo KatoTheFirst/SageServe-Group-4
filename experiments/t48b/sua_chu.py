@@ -19,11 +19,13 @@ G = nap_d48()
 T3 = lambda sts: d48_chu(G, "TTFT P95 Llama-2", sts) + " s"
 A4, A3, AUUA, AI, ARU = T3(["reactive", "lt_i", "lt_u", "lt_ua"]), T3(["lt_i", "lt_u", "lt_ua"]), T3(["reactive", "lt_u", "lt_ua"]), T3(["lt_i"]), T3(["reactive", "lt_u"])
 KIEM_CUOI = """- **Kiểm tái lập T48b (03/12/2026):** chạy lại `lt/lt_ua` (trên `421cdcd`, so với bài bậc 2 chạy trên `ff29fe6`) và `s4/unified` cùng override, chỉ đổi `output_dir`. `compare_runs.py` cho TRÙNG cả 2 bài (2040 và 696 file, 0 khác biệt; `lt_ua` khác cấu hình chỉ ở `CODE_COMMIT`).
-- **Đối chiếu số tự động T48b:** `python experiments/t48b/doi_chieu_t48b.py kiem RESULTS.md SENSITIVITY.md experiments/t48b/RESULTS_t48b` (bảng phân tích `E:/SageServe_results_t48b/full/_phan_tich`, sinh bằng `experiments/t48/sinh_phan_tich.py`) in: (a) lỗi số: 755 số và điều kiện, 0 sai; (b) kết quả thay đổi: đúng 2 điều kiện BOUND của doi_chieu T48 sai trên T48b (Bloom ≤ +5%; niw: xu hướng 9:1 > 1:1 không lặp lại), giữ nguyên điều kiện, chữ hai dòng liên quan ghi rõ; (c) 7 điều kiện v2.1: 3/7 đúng (chỉ báo); (d) 9 điều kiện mô tả T48: 4/9 đúng (chỉ báo, mục 3 đầu file); (e) cụm D48: 8 cụm, 0 sai; (f) phần đầu (mục 1–9) sinh lại trùng từng ký tự.
+- **Đối chiếu số tự động T48b:** `python experiments/t48b/doi_chieu_t48b.py kiem RESULTS.md SENSITIVITY.md experiments/t48b/RESULTS_t48b` (bảng phân tích `E:/SageServe_results_t48b/full/_phan_tich`, sinh bằng `experiments/t48/sinh_phan_tich.py`) in: (a) lỗi số: 755 số và điều kiện, 0 sai; (b) kết quả thay đổi: đúng 2 điều kiện BOUND của doi_chieu T48 sai trên T48b (Bloom ≤ +5%; niw: xu hướng 9:1 > 1:1 không lặp lại), giữ nguyên điều kiện, chữ hai dòng liên quan ghi rõ; (c) 7 điều kiện v2.1: 3/7 đúng (chỉ báo); (d) 9 điều kiện mô tả T48: 4/9 đúng (chỉ báo, mục 3 đầu file); (e) cụm D48: 10 cụm, 0 sai; (f) phần đầu (mục 1–9) sinh lại trùng từng ký tự.
 - **Kiểm chéo độc lập T48b:** 10 số chính chốt trước khi tính, tính lại chỉ bằng module `csv` và numpy (`experiments/t48b/kiem_cheo_10_so_t48b.py`, không dùng analyze_s4, doi_chieu, pandas): 10/10 khớp.
 - **Chấm lại T48b:** `experiments/t48b/cham_lai.py` mã hóa luật chấm cũ theo từng dòng; trên ô T48 tái tạo đúng 25/25 chấm; trên T48b chỉ đổi dòng §7.2.7 tuần (½ → ✘).
 - **Đếm lại sự kiện LT-UA:** `experiments/t48b/dem_doc_lap.py` (regex theo dòng LTUA_RATIO) khớp `dem_lai.py` ở 29/29 họ.
-- **pytest T48b:** chưa có bản ghi chạy toàn bộ trên `ff29fe6`/`421cdcd` (test riêng của D45: `tests/test_ltua_ratio_e.py`).
+- **pytest T48b:** `pytest` toàn bộ trên worktree `E:/SageServe_wt_t48b` (`421cdcd`, cây sạch, 03/12/2026): 197 passed, 0 lỗi (bản ghi `E:/SageServe_results_t48b/kiem/pytest_421cdcd.txt`).
+- **Cấu hình hiệu lực mọi bài T48b:** `experiments/t48b/kiem_cau_hinh_t48b.py` đọc `.hydra/config.yaml` và `sage_env.txt`: 93/93 bài đúng `router.token_count = prompt1`, `ltua.ratio_mode = e` (bài LT-UA), `CODE_COMMIT` `421cdcd` (4 bài `lt` dùng lại: `ff29fe6`), 0 sai.
+- **Số đếm ở mục này và mục "Chạy":** `doi_chieu_t48b.py kiem` nhóm (g) tính lại từ `INDEX.csv`, `_hang_t48b.log`, `runner_log.txt` và bản ghi các phép kiểm ở `E:/SageServe_results_t48b/kiem/`.
 """
 
 RW = [
@@ -67,7 +69,7 @@ RW = [
           "**T48b:** mọi số chạy lại trên main `421cdcd` (code mô phỏng trùng `ff29fe6`; `CODE_COMMIT` trong `sage_env.txt` của từng bài), tức T48 cộng router `prompt1` (D41) và LT-UA phương án E (D45); không áp D46. **T48** chạy trên main `a5d1967`"),
     ("R", "Mỗi thí nghiệm chạy một lần, mô phỏng tất định", "Mỗi thí nghiệm chạy một lần (một seed; riêng `lt` có thêm seed 1–4 ở D48), mô phỏng tất định"),
     ("R", "(điều phối `t48m_hang.py`, worktree ghim a5d1967). T48 chạy trên laptop 12 nhân",
-          "(T48b: chạy tuần tự theo đợt trên worktree ghim `421cdcd`: 87 bài mới, 4 bài `lt` dùng lại bậc 2, 2 bài kiểm tái lập; 01/12 22:55 → 03/12 07:31; đợt oracle: 12 bài ghi xong kết quả 01/12 23:29 → 02/12 01:21; lần kiểm lúc 06:30 02/12 báo nhầm 12 bài chưa xong, lần quét lại 06:40 ghi 12/12 “đã có”, không chạy lại. T48: điều phối `t48m_hang.py`, worktree ghim a5d1967). T48 chạy trên laptop 12 nhân"),
+          "(T48b: chạy tuần tự theo 17 đợt (14 họ mới, `lt` dùng lại, 2 đợt kiểm tái lập) trên worktree ghim `421cdcd`: 87 bài mới, 4 bài `lt` dùng lại bậc 2, 2 bài kiểm tái lập; 01/12 22:55 → 03/12 07:31; đợt oracle: 12 bài ghi xong kết quả 01/12 23:29 → 02/12 01:21; lần kiểm lúc 06:30 02/12 báo nhầm 12 bài chưa xong, lần quét lại 06:40 ghi 12/12 “đã có”, không chạy lại. T48: điều phối `t48m_hang.py`, worktree ghim a5d1967). T48 chạy trên laptop 12 nhân"),
     ("R", "đặt `R=E:/SageServe_t48_view` (bản nhìn T48 theo bố cục v2.1), `O=$R`; mọi bảng sinh lại bằng `experiments/t48/sinh_phan_tich.py`",
           "đặt `R=E:/SageServe_t48b_view` (bản nhìn T48b theo bố cục v2.1), `O=$R`; mọi bảng sinh lại bằng `experiments/t48/sinh_phan_tich.py` (T48b: ra `E:/SageServe_results_t48b/full/_phan_tich`)"),
     ("R", "| Kết quả nhóm (T48) |", "| Kết quả nhóm (T48b) |"),
@@ -108,6 +110,7 @@ RW = [
           "Số T48b (main `421cdcd`, 03/12/2026); số v2.1 ghi trong ngoặc ở phần chữ, bảng v2.1 và T48 đầy đủ trong git history của file này."),
     ("S", "**Số T48** (main `a5d1967`; kết quả ở `E:/SageServe_results_t48m/sens`, `.../sens2`,",
           "**Số T48b** (main `421cdcd`; kết quả ở `E:/SageServe_results_t48b/full/sens`, `.../sens2`; T48: main `a5d1967`, `E:/SageServe_results_t48m/sens*`,"),
+    ("S", "`python experiments/analyze_sensitivity.py E:/SageServe_results_t48m/sens --out SENSITIVITY.csv`", "`python experiments/analyze_sensitivity.py E:/SageServe_t48b_view/sens --out SENSITIVITY.csv` (T48b; T48: `E:/SageServe_results_t48m/sens`)"),
     ("S", "**Burst.** Kết quả ở `E:/SageServe_results_t48m/sens2`.", "**Burst.** Kết quả T48b ở `E:/SageServe_results_t48b/full/sens2` (T48: `E:/SageServe_results_t48m/sens2`)."),
     ("S", "Yếu tố đứng thứ hai nay là mức tải (2,9 điểm; ×0,5 cho 19,7%)",
           "Mức tải nay chỉ đứng thứ tư (2,9 điểm; ×0,5 cho 19,7%), sau dao động phút và ε"),
@@ -116,11 +119,25 @@ RW = [
     ("S", "**Đổi so với v2.1 (T48):**", "**Đổi so với v2.1 (T48b):**"),
     ("S", "Ở các mức làm Reactive tăng giờ máy mạnh nhất (khởi động dài, phút phẳng/gai), Reactive T48 tăng ít hơn v2.1", "Ở các mức khởi động dài và phút phẳng/gai (ở v2.1 là các mức làm Reactive tăng giờ máy mạnh nhất; ở T48b Reactive khởi động 1200 s còn thấp hơn gốc), khoảng cách T48b nhỏ hơn v2.1"),
     ("S", "Khoảng cách ở tải ×0,5 giảm mạnh, khả dĩ do sàn 2 instance mỗi endpoint trong mục tiêu ILP (D39) giữ LT-UA ở sàn khi tải thấp.",
-          "Khoảng cách ở tải ×0,5 nay không còn giảm (bản trước giảm mạnh, giải thích khả dĩ khi đó: sàn 2 instance mỗi endpoint trong mục tiêu ILP (D39))."),
+          "Khoảng cách ở tải ×0,5 nay không còn giảm (T48 giảm mạnh, giải thích khả dĩ khi đó: sàn 2 instance mỗi endpoint trong mục tiêu ILP (D39))."),
     ("S", "Khi burst nằm ngoài, LT-UA không còn trùng LT-U (v2, v2.1: trùng) mà vi phạm Llama-2 nhiều hơn (bảng); khả dĩ do D38 (LT-UA tăng thêm khi tải vượt xa dự báo, cả ngoài cửa sổ 20 phút cuối giờ); suy theo bậc thang `lt`, chưa đo riêng.",
           "Khi burst nằm ngoài, LT-UA lại trùng LT-U như v2, v2.1 (bảng); bản trước khác, khả dĩ do D38 (LT-UA tăng thêm khi tải vượt xa dự báo, cả ngoài cửa sổ 20 phút cuối giờ), nay cách so E chỉ áp trong cửa sổ."),
     ("S", "Tắt luật ≤ 0,5× nay đổi kết quả chút ít", "Tắt luật ≤ 0,5× nay không đổi kết quả"),
     ("S", "A100 nay hơn H100 −2,3 điểm (v2.1:", "A100 nay kém H100 (chênh có dấu −2,3 điểm), như v2.1 ("),
+    ("R", "660 số trong RESULTS.md và `output/SO_DOI_V21.md` tính lại", "660 số trong RESULTS.md và bảng số đổi `SO_DOI_V21.md` (của phiên chạy lại v2.1, ngoài repo) tính lại"),
+    # --- sửa sau đọc soát độc lập (agent riêng, 03/12/2026) ---
+    ("R", "biên độ bài báo chỉ đạt ở những cấu hình làm xấu độ trễ (ARIMA, oracle_smooth Nov)",
+          "biên độ bài báo đạt ở những cấu hình làm xấu độ trễ (ARIMA, oracle_smooth Nov), và cả ở oracle_smooth trace chính (giữ độ trễ)"),
+    ("R", "T48: vi phạm IW Llama-2 cả ngày LT-UA", "T48b: vi phạm IW Llama-2 cả ngày LT-UA"),
+    ("R", "`week` T48, khối 3 h", "`week` T48b, khối 3 h"),
+    ("R", "(TTFT P95 Llama-2 10,2–74 s)", "(TTFT P95 Llama-2 9,1–74 s)", "dai_ttft_lt"),
+    ("R", "độ trễ xấu đi (TTFT P95 10,2–74 s, so với 2,60 s)", "độ trễ xấu đi (TTFT P95 9,1–74 s, so với 2,60 s)", "dai_ttft_lt_r"),
+    ("R", "nên LT-I với oracle chuyển từ tốn hơn sang tiết kiệm hơn Reactive một chút", "nên LT-I với oracle chuyển từ tốn hơn sang tiết kiệm hơn Reactive một chút (xét mô hình của dòng này; tổng các mô hình vẫn tốn hơn)"),
+    ("R", "cho Bloom 21.486 s", "cho Bloom 20.753 s (T48: 21.486 s)"),
+    ("R", "ngày thường +0,00 s (P95 gộp), +0,02 s (trung vị khối); cuối tuần −0,01 s, +0,00 s", "ngày thường −0,00 s (P95 gộp), +0,03 s (trung vị khối); cuối tuần −0,01 s, +0,00 s", "hieu_f16b"),
+    ("R", "(v2.1 ngược). Nhưng cuối tuần LT-U", "(v2.1 ngược). Ngoài ra, cuối tuần LT-U"),
+    ("S", "dao động 21,6 điểm, gần gấp 3 yếu tố đứng sau", "dao động 21,6 điểm, hơn gấp 3 yếu tố đứng sau"),
+    ("S", "LT-UA gần như không đổi (167,00 → 163,00)", "LT-UA đổi cùng cỡ nhưng ngược chiều (167,00 → 163,00)"),
 ]
 
 raw = {"R": open(RS, encoding="utf-8", newline="").read(), "S": open(SS, encoding="utf-8", newline="").read()}

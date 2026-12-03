@@ -1,6 +1,6 @@
 # SENSITIVITY – Pha 3 (T48b, main `421cdcd`, 03/12/2026)
 
-Số T48b: bản cắt `sens`, `sens2` chạy lại trên `421cdcd` (`E:/SageServe_results_t48b/full/sens`, `.../sens2`); chữ của SENSITIVITY T48 với số T48b, câu không còn đúng đã sửa chữ (cách làm như RESULTS T48b). SENSITIVITY T48 đầy đủ ở git `421cdcd`. `SENSITIVITY.csv`, `SENSITIVITY.png` vẫn là số T48 (chưa sinh lại).
+Số T48b: bản cắt `sens`, `sens2` chạy lại trên `421cdcd` (`E:/SageServe_results_t48b/full/sens`, `.../sens2`); chữ của SENSITIVITY T48 với số T48b, câu không còn đúng đã sửa chữ (cách làm như RESULTS T48b). SENSITIVITY T48 đầy đủ ở git `421cdcd`. `SENSITIVITY.csv`, `SENSITIVITY.png` sinh lại từ số T48b (03/12/2026): `python experiments/analyze_sensitivity.py E:/SageServe_t48b_view/sens --out SENSITIVITY.csv` (bản nhìn junction tới `full/sens`), rồi `plot_sensitivity.py`.
 
 **Kết quả thay đổi:** thứ tự yếu tố (độ rộng khoảng cách, điểm) T48: d) θ 21,7, e) Mức tải 11,4, a) Dao động phút 7,7, b) Khởi động 3,1, d) ε 2,3, c) Cooldown Reactive 2,2, d) β 0,0; T48b: d) θ 21,6, a) Dao động phút 6,7, d) ε 3,2, e) Mức tải 2,9, b) Khởi động 2,4, c) Cooldown Reactive 1,7, d) β 0,0. θ vẫn chi phối; mức tải không còn đứng thứ hai. sens2: ngoài cửa sổ LT-UA lại trùng LT-U, tắt luật giảm không đổi kết quả (điều kiện v2.1 đúng trở lại). Bản cắt H100 vẫn hơn A100.
 
@@ -13,7 +13,7 @@ Số T48b (main `421cdcd`, 03/12/2026); số v2.1 ghi trong ngoặc ở phần c
 **Số T48b** (main `421cdcd`; kết quả ở `E:/SageServe_results_t48b/full/sens`, `.../sens2`; T48: main `a5d1967`, `E:/SageServe_results_t48m/sens*`, chạy bằng `runner.py --config experiments/configs/sens.yaml` và `sens2.yaml`; xong 25/11/2026, 31 bài, 0 lỗi). Số v2 cũ có trong git history của file này.
 
 Bản cắt 12–15h của `composed_day_3regions_v2`, A100, θ `data/theta_tps_v2.csv`, bỏ giờ đầu, mỗi lần đổi một yếu tố. Số đầy đủ: `SENSITIVITY.csv`.
-Chạy: `python experiments/make_sens_traces.py` (sinh `traces/sens_*.csv`; sha256 sens_flat 9d90fa80…, sens_spike 68846dae…, sens_rate50 7e1316bc…, sens_rate150 13f5f69c…, sens_burst_in d2d3372c…, sens_burst_out 61afbf20…), rồi `PY=<python> bash experiments/run_sens.sh sens E:/SageServe_results_t48m/sens` (21 bài, ~3 giờ mô phỏng mỗi bài; biến `SAGE_SPIN_UP`, `SAGE_WAIT`, `SAGE_BETA` đặt trong script). Phân tích (chạy ở gốc repo): `python experiments/analyze_sensitivity.py E:/SageServe_results_t48m/sens --out SENSITIVITY.csv`; biểu đồ: `python experiments/plot_sensitivity.py SENSITIVITY.csv SENSITIVITY.png`.
+Chạy: `python experiments/make_sens_traces.py` (sinh `traces/sens_*.csv`; sha256 sens_flat 9d90fa80…, sens_spike 68846dae…, sens_rate50 7e1316bc…, sens_rate150 13f5f69c…, sens_burst_in d2d3372c…, sens_burst_out 61afbf20…), rồi `PY=<python> bash experiments/run_sens.sh sens E:/SageServe_results_t48m/sens` (21 bài, ~3 giờ mô phỏng mỗi bài; biến `SAGE_SPIN_UP`, `SAGE_WAIT`, `SAGE_BETA` đặt trong script). Phân tích (chạy ở gốc repo): `python experiments/analyze_sensitivity.py E:/SageServe_t48b_view/sens --out SENSITIVITY.csv` (T48b; T48: `E:/SageServe_results_t48m/sens`); biểu đồ: `python experiments/plot_sensitivity.py SENSITIVITY.csv SENSITIVITY.png`.
 
 ![Độ nhạy](SENSITIVITY.png)
 
@@ -39,13 +39,13 @@ Dòng c) chỉ chạy Reactive. LT-UA lấy từ dòng gốc vì LT-UA không d�
 
 ## Kết luận
 
-- **θ vẫn chi phối:** khoảng cách dao động 21,6 điểm, gần gấp 3 yếu tố đứng sau (v2: 21,3 điểm, gần gấp 3 lần). Mức tải nay chỉ đứng thứ tư (2,9 điểm; ×0,5 cho 19,7%), sau dao động phút và ε (v2.1: dao động phút 14,0 và khởi động 12,0 điểm). Các yếu tố đứng sau θ:
+- **θ vẫn chi phối:** khoảng cách dao động 21,6 điểm, hơn gấp 3 yếu tố đứng sau (v2: 21,3 điểm, gần gấp 3 lần). Mức tải nay chỉ đứng thứ tư (2,9 điểm; ×0,5 cho 19,7%), sau dao động phút và ε (v2.1: dao động phút 14,0 và khởi động 12,0 điểm). Các yếu tố đứng sau θ:
   - Dao động phút: 6,7 điểm. Không đơn điệu: cả dạng phẳng lẫn dạng gai đều cho khoảng cách lớn hơn gốc.
   - Thời gian khởi động: 2,4 điểm (v2: dưới 3 điểm).
 
   Cooldown 1,7 điểm; mức tải 2,9; ε 3,2. β không đổi kết quả vì phần cộng thêm rất nhỏ so với đỉnh dự báo (ví dụ ±10 TPM trên 122.000 TPM).
-- **Đổi so với v2:** IH gốc 191,50 → 196,00, LT-UA gần như không đổi (167,00 → 163,00).
-- **Đổi so với v2.1 (T48b):** Reactive gốc 200,75 → 196,00 IH, LT-UA 166,00 → 163,00; khoảng cách gốc 17,3% → 16,8%, khởi động 1200 s 27,8% → 17,8%, phút phẳng / gai 31,3% → 22,3% / 23,5%, mức tải ×0,5 19,7% → 19,7%. Ở các mức khởi động dài và phút phẳng/gai (ở v2.1 là các mức làm Reactive tăng giờ máy mạnh nhất; ở T48b Reactive khởi động 1200 s còn thấp hơn gốc), khoảng cách T48b nhỏ hơn v2.1, khả dĩ do luật deployment 2–3 instance tính cả instance đang chờ và cooldown theo request (D39). Khoảng cách ở tải ×0,5 nay không còn giảm (bản trước giảm mạnh, giải thích khả dĩ khi đó: sàn 2 instance mỗi endpoint trong mục tiêu ILP (D39)). Hai giải thích này suy theo bậc thang `lt` (1b → 2 đổi cả bốn chiến lược), chưa đo riêng trên bản cắt.
+- **Đổi so với v2:** IH gốc 191,50 → 196,00, LT-UA đổi cùng cỡ nhưng ngược chiều (167,00 → 163,00).
+- **Đổi so với v2.1 (T48b):** Reactive gốc 200,75 → 196,00 IH, LT-UA 166,00 → 163,00; khoảng cách gốc 17,3% → 16,8%, khởi động 1200 s 27,8% → 17,8%, phút phẳng / gai 31,3% → 22,3% / 23,5%, mức tải ×0,5 19,7% → 19,7%. Ở các mức khởi động dài và phút phẳng/gai (ở v2.1 là các mức làm Reactive tăng giờ máy mạnh nhất; ở T48b Reactive khởi động 1200 s còn thấp hơn gốc), khoảng cách T48b nhỏ hơn v2.1, khả dĩ do luật deployment 2–3 instance tính cả instance đang chờ và cooldown theo request (D39). Khoảng cách ở tải ×0,5 nay không còn giảm (T48 giảm mạnh, giải thích khả dĩ khi đó: sàn 2 instance mỗi endpoint trong mục tiêu ILP (D39)). Hai giải thích này suy theo bậc thang `lt` (1b → 2 đổi cả bốn chiến lược), chưa đo riêng trên bản cắt.
 - **Theo luật Pha 3 (D11):**
   - (a) vẫn không chi phối và trace đạt T6, nên **không sửa trace**.
   - θ chi phối nên đã kiểm lại Pha 2: `benchmark_theta.py` đúng định nghĩa §2.1, nhưng bài báo không cho mức latency mục tiêu, tải đo hay bảng θ. **Loại C:** giữ θ đo được, không chỉnh để tăng tiết kiệm.

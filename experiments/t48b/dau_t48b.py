@@ -176,13 +176,13 @@ def dung(RB, SB, ma, mb, mc):
     bt = open("E:/SageServe_results_t48b/BAC_THANG.md", encoding="utf-8").read().split("\n\n")
     w("## 4. Khác biệt T48 → T48b (bậc thang trên `lt`, D47)")
     w("")
-    w("Bậc 0 = T48 (`t48_d40/lt`), bậc 1 = + router `prompt1`, bậc 2 = + LT-UA E (= T48b `lt`). Bloom và Llama-2 (đầy đủ: `E:/SageServe_results_t48b/BAC_THANG.md`, ``output/Tuần 11/T48b/bac_thang_t48b.py`, ngoài repo):")
+    w("Bậc 0 = T48 (`t48_d40/lt`), bậc 1 = + router `prompt1`, bậc 2 = + LT-UA E (= T48b `lt`). Bloom và Llama-2 (đầy đủ: `E:/SageServe_results_t48b/BAC_THANG.md`, script `experiments/t48b/bac_thang_t48b.py`):")
     w("")
     w("\n".join(l for l in bt[0].splitlines() if not re.search(r"llama3\.[12]", l) or "lt_ua | llama3.2" in l))
     w("")
     w(bt[1])
     w("")
-    w("Dự đoán ghi trước (D47): P1 Reactive, LT-I, LT-U TRÙNG bậc 1 – đúng; P2 sự kiện LT-UA 3B giảm ≥ 80% – đúng; P3 IH 3B LT-UA cách LT-U ≤ 5 IH – đúng; P4 Bloom, Llama-2 LT-UA |ΔIH| ≤ 1% và TTFT P95 ±5% – **sai** ở Llama-2 (cơ chế: mục 6). Để so, nhiễu theo seed của chính bậc 2 (D48; bậc 1 chỉ có một seed): {d48_chu(G, 'IH Llama-2', ['lt_ua'])}; {d48_chu(G, 'TTFT P95 Llama-2', ['lt_ua'])} s. P4 vẫn ghi sai theo luật ghi trước.")
+    w(f"Dự đoán ghi trước (D47): P1 Reactive, LT-I, LT-U TRÙNG bậc 1 – đúng; P2 sự kiện LT-UA 3B giảm ≥ 80% – đúng; P3 IH 3B LT-UA cách LT-U ≤ 5 IH – đúng; P4 Bloom, Llama-2 LT-UA |ΔIH| ≤ 1% và TTFT P95 ±5% – **sai** ở Llama-2 (cơ chế: mục 6). Để so, nhiễu theo seed của chính bậc 2 (D48; bậc 1 chỉ có một seed): {d48_chu(G, 'IH Llama-2', ['lt_ua'])}; {d48_chu(G, 'TTFT P95 Llama-2', ['lt_ua'])} s. P4 vẫn ghi sai theo luật ghi trước.")
     w("")
     w("**Các họ khác (không có bậc thang riêng, suy ra):** với `lt`, `prompt1` đổi Reactive, LT-I, LT-U và LT-UA; E chỉ đổi LT-UA. Suy rộng: ở mọi họ, khác biệt T48 → T48b của Reactive, LT-I, LT-U là do `prompt1`; của LT-UA là do `prompt1` + E. Chưa đo riêng từng họ.")
     w("")
@@ -214,7 +214,7 @@ def dung(RB, SB, ma, mb, mc):
     w(f"Đếm độc lập: {len(D)} họ, " + ("khớp hết với `dem_lai`." if not lech else f"LỆCH ở {lech}."))
     w("")
     # ---- 6. LT-UA so LT-U
-    w("## 6. LT-UA so LT-U ở Llama-2 khi luật tỉ lệ không quyết định (chỉ đọc; chi tiết `output/Tuần 11/T48b/LTUA_VS_LTU.md`, ngoài repo)")
+    w("## 6. LT-UA so LT-U ở Llama-2 khi luật tỉ lệ không quyết định (chỉ đọc; chi tiết `docs/LTUA_VS_LTU.md`)")
     w("")
     w("- Trên `lt` T48b, luật tỉ lệ E chỉ tạo 3 sự kiện, đều ở Llama-3.2-3B; Llama-2 không có sự kiện nào, nhưng IH và TTFT P95 Llama-2 của LT-UA vẫn khác LT-U (bảng mục 4).")
     w("- Code: khi luật tỉ lệ không ra quyết định ở một endpoint, `GlobalArbiterARIMAChecking.scale()` gọi đúng `super().scale()` của LT-U (`arbiter.py:330-351`); không nơi nào khác rẽ nhánh theo chiến lược → **không phải lỗi** (không xếp loại B).")
@@ -252,7 +252,7 @@ def dung(RB, SB, ma, mb, mc):
     w("")
     w("`python experiments/t48b/doi_chieu_t48b.py kiem RESULTS.md SENSITIVITY.md experiments/t48b/RESULTS_t48b` (cwd = repo): số trong bảng chấm tính lại từ `E:/SageServe_results_t48b/full/_phan_tich`; cụm D48 tính lại từ `d48_nhieu.json`; phần đầu này (mục 1–9) sinh lại từ nguồn và phải trùng từng ký tự. Kết quả: mục “Kiểm tra cuối”.")
     S = ["# SENSITIVITY – Pha 3 (T48b, main `421cdcd`, 03/12/2026)", "",
-         "Số T48b: bản cắt `sens`, `sens2` chạy lại trên `421cdcd` (`E:/SageServe_results_t48b/full/sens`, `.../sens2`); chữ của SENSITIVITY T48 với số T48b, câu không còn đúng đã sửa chữ (cách làm như RESULTS T48b). SENSITIVITY T48 đầy đủ ở git `421cdcd`. `SENSITIVITY.csv`, `SENSITIVITY.png` vẫn là số T48 (chưa sinh lại).", "",
+         "Số T48b: bản cắt `sens`, `sens2` chạy lại trên `421cdcd` (`E:/SageServe_results_t48b/full/sens`, `.../sens2`); chữ của SENSITIVITY T48 với số T48b, câu không còn đúng đã sửa chữ (cách làm như RESULTS T48b). SENSITIVITY T48 đầy đủ ở git `421cdcd`. `SENSITIVITY.csv`, `SENSITIVITY.png` sinh lại từ số T48b (03/12/2026): `python experiments/analyze_sensitivity.py E:/SageServe_t48b_view/sens --out SENSITIVITY.csv` (bản nhìn junction tới `full/sens`), rồi `plot_sensitivity.py`.", "",
          f"**Kết quả thay đổi:** thứ tự yếu tố (độ rộng khoảng cách, điểm) T48: {', '.join(f'{a} {vn0(b, 1)}' for a, b in hA)}; T48b: {', '.join(f'{a} {vn0(b, 1)}' for a, b in hB)}. θ vẫn chi phối; mức tải không còn đứng thứ hai. sens2: ngoài cửa sổ LT-UA lại trùng LT-U, tắt luật giảm không đổi kết quả (điều kiện v2.1 đúng trở lại). Bản cắt H100 vẫn hơn A100."]
     return "\n".join(L) + "\n", "\n".join(S) + "\n", {"doi": doi, "lech": lech}
 
