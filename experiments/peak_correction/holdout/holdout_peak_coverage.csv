@@ -1,0 +1,4 @@
+mode,covered,observations,coverage
+fixed,284,368,0.7717391304347826
+none,15,368,0.04076086956521739
+quantile,299,368,0.8125
