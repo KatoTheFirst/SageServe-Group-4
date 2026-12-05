@@ -46,7 +46,14 @@ Số tính được (điền sau khi chạy script, trước bài mô phỏng đ
 
 | Mô hình | δ (s) | d (điểm %) | n (request) | Tham khảo LT-UA: P95 / miss / pending |
 |---|---:|---:|---:|---|
-| (điền) | | | | |
+| Bloom | 0,018405 | 0,028893 | 5 | 0,041533 / 0,169529 / 7 |
+| Llama-2 | 0,013927 | 0,107295 | 1 | 1,507279 / 0,146646 / 233 |
+| Llama-3.1 | 0,001029 | 0 | 0 | 0,000926 / 0 / 0 |
+| Llama-3.2 | 0,001462 | 0 | 0 | 0,002338 / 0 / 0 |
+
+Số đầy đủ ở `E:/SageServe_results_caitien/_phan_tich/d48_theo_seed.csv` và `d48_dao_dong.csv`, chạy ngày 05/12/2026 qua chay_phan_tich: RSS đỉnh 1,55 GB, RAM máy cao nhất 51,4%.
+
+Đối chiếu: Reactive seed 0 có tổng 1808,00 giờ máy và P95 Llama-2 2,601 s, trùng số lead ghi cho thứ Ba. Trace thứ Ba có 116.651 NIW cho mỗi mô hình.
 
 ## 4. Chấm
 
