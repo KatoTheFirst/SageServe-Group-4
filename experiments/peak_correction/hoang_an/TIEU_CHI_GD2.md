@@ -102,9 +102,36 @@ Class mới `MemoryRules` (arbiter vùng) dùng luật bộ nhớ của `Adaptiv
 - Kết quả thô ở `E:/SageServe_results_caitien/<ngày>/{p1,p2}`, dọn file như GĐ1. Giữ `.stdout` cho tới khi đã đếm xong `MEMRULE`.
 - Trace trong worktree giờ là bản chép thật (đã gỡ link ngày 05/12); kiểm sha256 trước và sau.
 
-## 7. Lựa chọn của nhóm trưởng (điền trước khi chạy P1, P2)
+## 7. Lựa chọn của nhóm trưởng: nhóm trưởng duyệt 05/12/2026
 
-- d_N: Mức __
-- k: Mức __
-- Ràng buộc "tổng giờ máy 3 ngày < Reactive": có / không
-- Ràng buộc SLA IW cho các mô hình Llama giữ như GĐ1: có / không
+Điền trước khi chạy P1 và P2. Mục này thay chỗ hai mức đề xuất ở mục 3 và ghi đè lên đề xuất ở mục 2 và mục 4 nếu khác nhau.
+
+1. **Bloom:** chấm vi phạm SLA ở tầng IW-N. Tầng IW-F chỉ ghi để tham khảo.
+2. **Dung sai:** lấy khoảng dao động (max − min) của **LT-UA** qua 5 seed D48 thứ Ba, theo từng mô hình. Nhóm trưởng không chọn Mức 1 hay Mức 2.
+3. **P95 từng mô hình:** như GĐ1, tức `≤ 1,10 × Reactive + δ`, với δ lấy từ khoảng dao động của Reactive.
+4. **Thêm ràng buộc:** tổng giờ máy 3 ngày phải nhỏ hơn Reactive (5.259,25).
+5. **Dòng chỉ có trong CSV của lead:** ghi "không chấm theo GĐ2", chỉ so giờ máy và P95, không chạy lại.
+
+Số áp dụng, lấy từ `E:/SageServe_results_caitien/_phan_tich/d48_dao_dong.csv` và `d48_tang_dao_dong.csv`, dòng `lt_ua`:
+
+| Mô hình | δ P95 (s), từ Reactive như GĐ1 | Dung sai vi phạm SLA (điểm %), từ LT-UA | k: NIW xong tới cuối ngày (request), từ LT-UA |
+|---|---:|---:|---:|
+| Bloom | 0,018405 | d_N tầng IW-N = 0,040245 | 7 |
+| Llama-2 | 0,013927 | toàn bộ IW: 0,146646 | 233 |
+| Llama-3.1 | 0,001029 | toàn bộ IW: 0 | 0 |
+| Llama-3.2 | 0,001462 | toàn bộ IW: 0 | 0 |
+
+**Ràng buộc từng mô hình, so với Reactive cùng ngày, seed 0:**
+
+- `P95_m ≤ 1,10 × P95_R,m + δ_m`
+- Bloom: `miss_IW-N ≤ R_IW-N + d_N`. Các mô hình Llama: `miss_IW ≤ R_IW + d_m`.
+- `NIW xong_m ≥ R_m − k_m`
+
+**Chấm:**
+
+- **Đạt một ngày:** cả 4 mô hình thỏa đủ 3 ràng buộc.
+- **Ứng viên:** đạt cả thứ Ba, Tư, Năm và có tổng giờ máy 3 ngày < 5.259,25.
+- **Tốt nhất:** ứng viên có tổng giờ máy 3 ngày nhỏ nhất.
+- **Thứ Sáu:** chạy 1 lần cho mỗi ứng viên.
+
+Chương trình chấm dùng số không làm tròn, đọc thẳng từ hai file CSV trên. d_N = 0,040245374830786…, lấy từ `d48_tang_theo_seed.csv`.
