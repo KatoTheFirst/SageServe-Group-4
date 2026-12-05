@@ -13,14 +13,14 @@ TRACE = "composed_day_3regions_v2"
 MODES = ("reactive", "none", "fixed", "quantile")
 
 
-def run(mode, root, configs):
+def run(mode, root, configs, trace=TRACE, overrides=()):
     run_dir = root / mode
     if run_dir.exists():
         raise FileExistsError(f"{run_dir} already exists; choose a fresh --out or select another --only")
     cmd = [sys.executable, "run.py", "seed=0", "end_time=86400", "trace=random_trace",
-           f"trace.filename={TRACE}", "controller=us3-4models",
+           f"trace.filename={trace}", "controller=us3-4models",
            "performance_model.db_path=data/perf_model_4models.csv",
-           f"global_arbiter.arima_traces=traces/forecasts/{TRACE}",
+           f"global_arbiter.arima_traces=traces/forecasts/{trace}",
            "global_arbiter.theta_file=data/theta_tps_v2.csv", "router.token_count=prompt1",
            "ltua.ratio_mode=e", f"output_dir={run_dir.as_posix()}"]
     if mode == "reactive":
@@ -29,6 +29,7 @@ def run(mode, root, configs):
         cmd.append("long_term_scaling=True")
         cmd.extend(f"controller.regions.{r}.arbiter=global_arbiter_ARIMA_checking" for r in range(3))
         cmd.extend(f"global_arbiter.{k}={v}" for k, v in configs[mode].items())
+    cmd.extend(overrides)
     start = time.monotonic()
     print(f"Starting {mode}", flush=True)
     with (root / f"{mode}.stdout").open("w", encoding="utf-8") as log:

@@ -107,3 +107,32 @@ def test_peak_correction_min_samples_and_sliding_window():
     arbiter.observed[(0, "m")][60] = 60
     targets = [arbiter._ilp_peak(hour * 60, "m", 0, 10, 0) for hour in range(5)]
     assert targets == [10, 10, 10, 30, 10]
+
+
+def test_quantile_scale_only_changes_selected_model_iw_margin():
+    arbiter = G.MilpGlobalArbiter(".", 3600, "immediate", 86400, peak_correction="quantile",
+                                  peak_min_samples=1, peak_margin_scale={"bloom-176b": 0.5})
+    arbiter.region_routers = [0]
+    for model, expected in [("bloom-176b", 33), ("llama2-70b", 53)]:
+        arbiter.observed[0, model][60] = 50
+        for region in [0, None]:
+            arbiter._ilp_peak(60, model, region, 10, 3)
+            assert arbiter._ilp_peak(120, model, region, 10, 3) == expected
+
+
+def test_sustained_peak_uses_complete_windows_and_joint_regional_load():
+    arbiter = G.MilpGlobalArbiter(".", 3600, "immediate", 86400, peak_correction="quantile",
+                                  peak_min_samples=1, peak_target_minutes=10)
+    arbiter.region_routers = [0, 1]
+    arbiter.observed[0, "m"].update({minute: 40 for minute in range(110, 120)})
+    arbiter.observed[1, "m"].update({59: 10000, 60: 500, 111: 30, 120: 10000})
+    for region, expected in [(0, 40), (1, 50), (None, 50)]:
+        assert arbiter._ilp_peak(60, "m", region, 20, 3) == 23
+        assert arbiter._ilp_peak(120, "m", region, 20, 3) == expected + 3
+    assert arbiter._observed_iw_peak(60, "m", None) == 500
+
+
+@pytest.mark.parametrize("window", [0, 61, 1.5, True])
+def test_invalid_peak_target_minutes(window):
+    with pytest.raises(ValueError, match="peak_target_minutes"):
+        G.MilpGlobalArbiter(".", 3600, "immediate", 86400, peak_target_minutes=window)

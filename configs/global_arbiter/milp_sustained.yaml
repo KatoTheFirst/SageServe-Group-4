@@ -1,0 +1,11 @@
+defaults:
+  - milp
+  - _self_
+
+peak_correction: quantile
+peak_quantile: 0.95
+peak_history_hours: 24
+peak_min_samples: 2
+peak_target_minutes: 10
+peak_margin_scale:
+  bloom-176b: 0.5

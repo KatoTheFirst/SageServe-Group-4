@@ -8,12 +8,13 @@ from analyze_s4 import ROUTING_DELAY, analyze, concat, sla_of
 from experiments.peak_correction.run_holdout import MODES, TRACE
 
 
-def summarize(root, out):
-    trace = pd.read_csv(f"traces/{TRACE}.csv", usecols=["request_id", "workload_type", "scenario"])
+def summarize(root, out, trace_name=TRACE, modes=MODES):
+    trace = pd.read_csv(f"traces/{trace_name}.csv", usecols=["request_id", "workload_type", "scenario"])
     scenario = trace.set_index("request_id", verify_integrity=True).scenario
     niw_arrivals = trace.workload_type.eq("dev").sum()
+    iw_arrivals = trace.workload_type.eq("prod").sum()
     per_model, summary, per_tier, peaks = [], [], [], []
-    for mode in MODES:
+    for mode in modes:
         path = root / mode
         last = pd.read_csv(path / "simulator.csv").iloc[-1]
         if last.event != "end" or last.time < 86400:
@@ -22,7 +23,7 @@ def summarize(root, out):
         for kind in ("summary", "memory", "global_router"):
             if {f.name for f in (path / kind).glob("*.csv")} != expected_files:
                 raise ValueError(f"{mode}: expected 24 hourly {kind} files")
-        models, _, _ = analyze(path, skip_hours=1)
+        models, per15, _ = analyze(path, skip_hours=1)
         per_model.append(models.rename_axis("model").reset_index().assign(mode=mode))
         responses = concat(str(path / "global_router/*.csv"))
         if responses.request_id.duplicated().any():
@@ -39,8 +40,10 @@ def summarize(root, out):
         llama = models.loc["llama2-70b"]
         summary.append({
             "mode": mode, "total_ih": models.instance_hours.sum(), "llama2_ih": llama.instance_hours,
+            "total_ih_before_end_tick": per15.loc[per15.bin < 96, "instance"].sum() / 4,
             "llama2_iw_ttft_q3_s": llama.iw_ttft_q3, "llama2_iw_ttft_p95_s": llama.iw_ttft_p95,
             "llama2_iw_sla_miss_pct": llama["iw_sla_miss_%"], "iw_completed": len(iw),
+            "iw_pending_at_end": iw_arrivals - iw.completion_time.le(86400).sum(),
             "niw_arrivals": niw_arrivals, "niw_done_on_time_by_end": niw.response_time.le(86400).sum(),
             "niw_pending_at_end": niw_arrivals - len(niw),
         })

@@ -23,3 +23,5 @@ peak_fixed_fraction: 0.1  # fixed: cộng tỉ lệ này vào đỉnh IW; độc
 peak_quantile: 0.9
 peak_history_hours: 24
 peak_min_samples: 4
+peak_target_minutes: 1  # quantile: estimate the highest sustained IW load over this many minutes
+peak_margin_scale: {}  # quantile: per-model multiplier on the IW margin; omitted models use 1.0

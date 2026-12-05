@@ -9,10 +9,10 @@ import pandas as pd
 from experiments.calibrate_ilp_peak import FIRST_HOUR, MODELS, WEEK, calibration_series
 
 
-def prepare(inputs):
+def prepare(inputs, first_hour=FIRST_HOUR, hours=6, trace_file=None):
     inputs.mkdir(parents=True, exist_ok=True)
-    start = FIRST_HOUR * 3600
-    stop = start + 6 * 3600
+    start = first_hour * 3600
+    stop = start + hours * 3600
     parts = []
     for chunk in pd.read_csv(f"traces/{WEEK}.csv", dtype={"regions": str}, chunksize=150_000):
         parts.append(chunk[chunk.arrival_timestamp.between(start, stop, inclusive="left")].copy())
@@ -21,7 +21,7 @@ def prepare(inputs):
     trace = pd.concat(parts, ignore_index=True)
     trace["arrival_timestamp"] -= start
     trace["request_id"] = range(len(trace))
-    trace.to_csv(inputs / "sunday_6h.csv", index=False)
+    trace.to_csv(trace_file or inputs / "sunday_6h.csv", index=False)
     for file in (Path("traces/forecasts") / WEEK).glob("final*.csv"):
         frame = pd.read_csv(file)
         col = "Time" if "issue_time" in frame else "arrival_timestamp"

@@ -1,0 +1,16 @@
+# Sàng lọc chính sách trên ba giờ cao điểm
+
+Chọn cửa sổ ba giờ liên tục có tổng token đầu vào của yêu cầu tương tác (IW) cao nhất trên trace thứ Ba, với đủ một giờ trước đó để khởi động. Khung giờ theo đồng hồ trace là 18:00 đến trước 21:00, gồm 261.957 yêu cầu IW, 573.319.659 token IW và 58.608 yêu cầu không tương tác (NIW). Tất cả chính sách bắt đầu từ cùng trạng thái lúc 17:00, cùng seed 0. Lát cắt lấy trực tiếp từ trace 24 giờ và các dự báo ARIMA đã phát hành cho ngày đó.
+
+| Chính sách | Thay đổi so với LT-UA gốc |
+|---|---|
+| original | Đối chứng với router gốc, bộ lập lịch prompt1 và hàng đợi FCFS |
+| queue | Chọn deployment có instance sẵn sàng với ít token chờ nhất, ưu tiên mức sử dụng bộ nhớ thấp khi hai hàng đợi bằng nhau |
+| pool | Giữ cách chọn deployment gốc và chọn instance theo dung lượng token còn trống do bộ lập lịch ước tính |
+| queue_pressure | Kết hợp chọn deployment theo hàng đợi với tăng máy khi thiếu bộ nhớ và thu hồi máy sau khi quan sát tải thấp |
+| queue_bloom | Giữ định tuyến queue. Khi Bloom cần tăng máy theo yêu cầu, đợi máy đang khởi động và yêu cầu mức sử dụng bộ nhớ đạt ít nhất 78%. Biến thể này được thêm sau khi quan sát toàn bộ chi phí tăng của queue nằm ở Bloom |
+| deadline_trend | Xếp yêu cầu trong instance theo chính sách DPA của dự án và hiệu chỉnh đỉnh dự báo theo xu hướng tải Bloom, Llama-2 |
+
+Giờ máy cộng cực đại số máy ở mỗi ô 15 phút trong 18:00–21:00, gồm đúng 12 ô. TTFT P95 và tỷ lệ vi phạm SLA IW tính theo yêu cầu **đến trong ba giờ chấm và hoàn tất trước hoặc đúng lúc dừng**. Bảng CSV ghi cả số IW và NIW còn chờ của nhóm yêu cầu này. Vi phạm SLA sử dụng ngưỡng theo yêu cầu, sau khi trừ một giây định tuyến. Phương án đạt nếu tổng giờ máy thấp hơn đối chứng và cả hai chỉ số chất lượng của từng mô hình đều không tăng trước khi làm tròn.
+
+Tái lập từ gốc repo bằng `python -m experiments.peak_correction.peak_screen`. Tùy chọn `--resume` dùng lại các lượt đã hoàn thành trong cùng thí nghiệm. Kết quả chỉ áp dụng cho lát cắt khởi động từ 17:00, seed 0.

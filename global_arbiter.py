@@ -59,7 +59,9 @@ class MilpGlobalArbiter(GlobalArbiter):
                  peak_quantile=0.9,
                  peak_history_hours=24,
                  peak_min_samples=4,
-                 peak_fixed_fraction=0.1):
+                 peak_fixed_fraction=0.1,
+                 peak_margin_scale=None,
+                 peak_target_minutes=1):
         super().__init__(long_term_scaling_interval, max_time)
         # Load Predictor (§6.3): "offline" = dự báo nhân quả đọc từ file; "online" = mỗi giờ huấn luyện ARIMA-60 trên
         # TPM quan sát được trong simulator (giờ đầu chưa có lịch sử -> dùng file)
@@ -83,7 +85,14 @@ class MilpGlobalArbiter(GlobalArbiter):
         self.peak_quantile = peak_quantile
         self.peak_history_hours = peak_history_hours
         self.peak_min_samples = peak_min_samples
+        if type(peak_target_minutes) is not int or not 1 <= peak_target_minutes <= 60:
+            raise ValueError("peak_target_minutes must be an integer from 1 to 60")
+        self.peak_target_minutes = peak_target_minutes
         self.peak_fixed_fraction = peak_fixed_fraction
+        self.peak_margin_scale = dict(peak_margin_scale or {})
+        for model_name, factor in self.peak_margin_scale.items():
+            if not isinstance(factor, (int, float)) or not np.isfinite(factor) or not 0 <= factor <= 1:
+                raise ValueError(f"peak_margin_scale[{model_name}] must be between 0 and 1")
         self.previous_raw_peak = {}
         self.peak_errors = defaultdict(deque)
         self.ilp_peak_log = []
@@ -224,11 +233,14 @@ class MilpGlobalArbiter(GlobalArbiter):
         self.schedul_scaling_events(actions)
         logging.info(f"Start state: {self.current_allocations()}")
 
-    def _observed_iw_peak(self, start_minute, model, region):
+    def _observed_iw_peak(self, start_minute, model, region, window=1):
         regions = self.region_routers if region is None else [region]
         observed = [self.observed.get((r, model), {}) for r in regions]
-        return max(sum(series.get(m, 0.0) for series in observed)
-                   for m in range(start_minute, start_minute + 60))
+        loads = [sum(series.get(m, 0.0) for series in observed)
+                 for m in range(start_minute, start_minute + 60)]
+        if window == 1:
+            return max(loads)
+        return float(np.convolve(loads, np.ones(window), mode="valid").max() / window)
 
     def _ilp_peak(self, start_minute, model, region, raw_peak, niw_buffer):
         """Correct only the IW peak supplied to the ILP. region=None denotes the joint regional load."""
@@ -242,7 +254,7 @@ class MilpGlobalArbiter(GlobalArbiter):
             errors = self.peak_errors[key]
             # The hour-zero forecast can use the warmup hour itself. Never train on that residual.
             if previous is not None and previous[0] == start_minute - 60 and previous[0] >= 60:
-                actual_peak = self._observed_iw_peak(previous[0], model, region)
+                actual_peak = self._observed_iw_peak(previous[0], model, region, self.peak_target_minutes)
                 errors.append((previous[0], actual_peak - previous[1]))
             while errors and errors[0][0] < start_minute - 60 * self.peak_history_hours:
                 errors.popleft()
@@ -250,6 +262,7 @@ class MilpGlobalArbiter(GlobalArbiter):
             sample_count = len(errors)
             if sample_count >= self.peak_min_samples:
                 margin = max(0.0, float(np.quantile([error for _, error in errors], self.peak_quantile)))
+                margin *= self.peak_margin_scale.get(model, 1.0)
 
         corrected = raw_peak + margin
         target = corrected + niw_buffer
