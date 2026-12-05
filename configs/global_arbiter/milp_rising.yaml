@@ -1,0 +1,5 @@
+# hoang_an/TIEU_CHI.md mục 5: tham số như milp_sustained; chỉ cộng biên ở giờ dự báo tăng.
+defaults:
+  - milp_sustained
+  - _self_
+_target_: experiments.peak_correction.hoang_an.policies.RisingForecast

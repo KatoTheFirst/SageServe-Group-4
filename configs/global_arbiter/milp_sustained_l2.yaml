@@ -1,0 +1,8 @@
+# hoang_an/TIEU_CHI.md mục 5: như milp_sustained nhưng không cộng biên cho Bloom.
+# Dùng cùng controller.regions.{0,1,2}.arbiter=pressure_release.
+defaults:
+  - milp_sustained
+  - _self_
+
+peak_margin_scale:
+  bloom-176b: 0
