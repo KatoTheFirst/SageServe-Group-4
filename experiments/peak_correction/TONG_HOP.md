@@ -35,5 +35,19 @@ Mỗi lượt khởi động từ 17:00. Chỉ chấm 18:00–21:00, cửa sổ 
 | Chọn instance theo dung lượng token | 326,75 | +7,50 | 0/4 | 608 |
 | Hàng đợi + co giãn theo bộ nhớ | 312,00 | −7,25 | 4/4 | 280 |
 | Hàng đợi + chặn tăng máy Bloom khi còn máy khởi động hoặc bộ nhớ dưới 78% | 272,50 | −46,75 | 4/4 | 10.599 |
+| Ưu tiên theo hạn DPA + dự báo theo xu hướng | 323,50 | +4,25 | 2/4 | 267 |
+| Hàng đợi + nới giới hạn tăng máy khi NIW chờ 120 giây | 311,50 | −7,75 | 3/4 | 290 |
+| Hàng đợi + hoãn lệnh tăng trùng khi bộ nhớ dưới 85% | 290,50 | −28,75 | 3/4 | 9.807 |
 
 Trong các cấu hình đã chạy ở bước này, hàng đợi kết hợp co giãn theo bộ nhớ tiết kiệm 2,27% giờ máy và giảm số NIW còn chờ 1.338 so với gốc. Số IW còn chờ là 907 so với 904. Chặn tăng máy riêng cho Bloom tiết kiệm nhiều giờ máy hơn nhưng dồn thêm 8.981 NIW sang sau giờ kết thúc. Bằng chứng hiện tại chỉ áp dụng cho đoạn cao điểm được dùng để thử. [Cách chạy và cách tính](peak_screen_results/README.md) · [CSV theo từng mô hình](peak_screen_results/comparison.csv).
+
+## Kiểm tra lại ứng viên với seed 1
+
+Trong bảy phương án thử ở seed 0, chọn cấu hình dùng ít giờ máy nhất trong số các cấu hình đồng thời đạt tiêu chí IW và có lượng NIW tồn cuối kỳ không cao hơn gốc. Chỉ **queue_pressure** đạt đủ các điều kiện đó. Chạy lại ứng viên và LT-UA gốc với seed 1 trên đúng các yêu cầu và dự báo của 18:00–21:00.
+
+| Seed | Giờ máy gốc → queue_pressure | Mô hình giữ P95 và SLA | IW chưa xong gốc → mới | NIW chưa xong gốc → mới |
+|---|---:|---:|---:|---:|
+| 0 | 319,25 → 312,00 | 4/4 | 904 → 907 | 1.618 → 280 |
+| 1 | 321,75 → 311,75 | 3/4 | 897 → 903 | 311 → 1.424 |
+
+Trên seed 1, Bloom và Llama-2 tiếp tục giảm cả giờ máy, P95 và tỷ lệ vi phạm IW. Llama-3.1 giữ SLA vi phạm ở 0% nhưng P95 tăng từ 1,455854 lên 1,457332 giây, tức tăng 1,48 mili giây. Tổng giờ máy giảm 3,11%, còn tồn NIW tăng 1.113. Với yêu cầu giữ chất lượng từng mô hình trước khi làm tròn, kết quả chưa đủ để chốt cấu hình tối ưu hoặc mở rộng sang trace dài. [Tổng theo chính sách, seed 0](peak_screen_results/summary.csv) · [So sánh theo mô hình, seed 1](peak_screen_results/validation_seed1.csv).

@@ -10,7 +10,11 @@ Chọn cửa sổ ba giờ liên tục có tổng token đầu vào của yêu c
 | queue_pressure | Kết hợp chọn deployment theo hàng đợi với tăng máy khi thiếu bộ nhớ và thu hồi máy sau khi quan sát tải thấp |
 | queue_bloom | Giữ định tuyến queue. Khi Bloom cần tăng máy theo yêu cầu, đợi máy đang khởi động và yêu cầu mức sử dụng bộ nhớ đạt ít nhất 78%. Biến thể này được thêm sau khi quan sát toàn bộ chi phí tăng của queue nằm ở Bloom |
 | deadline_trend | Xếp yêu cầu trong instance theo chính sách DPA của dự án và hiệu chỉnh đỉnh dự báo theo xu hướng tải Bloom, Llama-2 |
+| queue_backlog | Chạy queue_pressure và áp ngưỡng tăng máy 78% cho Bloom chỉ khi cả hai hàng đợi batch của mô hình trong vùng đều chưa có yêu cầu chờ đủ 120 giây. Khi có yêu cầu đủ tuổi, quay về quy tắc tăng máy của queue_pressure |
+| queue_inflight | Chạy queue_pressure và hoãn quyết định tăng máy Bloom trùng với một máy đang khởi động khi bộ nhớ dưới 85%. Khi không có máy đang khởi động, áp dụng quy tắc queue_pressure |
 
 Giờ máy cộng cực đại số máy ở mỗi ô 15 phút trong 18:00–21:00, gồm đúng 12 ô. TTFT P95 và tỷ lệ vi phạm SLA IW tính theo yêu cầu **đến trong ba giờ chấm và hoàn tất trước hoặc đúng lúc dừng**. Bảng CSV ghi cả số IW và NIW còn chờ của nhóm yêu cầu này. Vi phạm SLA sử dụng ngưỡng theo yêu cầu, sau khi trừ một giây định tuyến. Phương án đạt nếu tổng giờ máy thấp hơn đối chứng và cả hai chỉ số chất lượng của từng mô hình đều không tăng trước khi làm tròn.
 
-Tái lập từ gốc repo bằng `python -m experiments.peak_correction.peak_screen`. Tùy chọn `--resume` dùng lại các lượt đã hoàn thành trong cùng thí nghiệm. Kết quả chỉ áp dụng cho lát cắt khởi động từ 17:00, seed 0.
+Tái lập toàn bộ các phương án từ gốc repo bằng `python -m experiments.peak_correction.peak_screen --explore`. Bỏ `--explore` để dừng thử phương án mới khi đã có một cấu hình đạt và ít nhất hai phương án đã được chấm. Tùy chọn `--resume` dùng lại các lượt đã hoàn thành trong cùng thí nghiệm. Kết quả chỉ áp dụng cho lát cắt khởi động từ 17:00, seed 0.
+
+Chạy `python -m experiments.peak_correction.validate_peak` sau bước sàng lọc để đối chiếu lại với LT-UA gốc bằng seed 1 trên cùng lát cắt. Tệp `summary.csv` tổng hợp seed 0, `comparison.csv` chứa đầy đủ số liệu từng mô hình và `validation_seed1.csv` ghi kết quả kiểm chứng. [Kết luận và số liệu xuyên suốt các thí nghiệm](../TONG_HOP.md).

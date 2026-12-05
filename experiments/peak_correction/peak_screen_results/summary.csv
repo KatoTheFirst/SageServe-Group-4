@@ -1,0 +1,9 @@
+policy,instance_hours,delta_ih,iw_pending,niw_pending,iw_quality_held_models,passes_cost_and_iw
+original,319.25,0.0,904,1618,,
+queue,329.75,10.5,880,221,4.0,False
+pool,326.75,7.5,911,608,0.0,False
+queue_pressure,312.0,-7.25,907,280,4.0,True
+queue_bloom,272.5,-46.75,931,10599,4.0,True
+deadline_trend,323.5,4.25,902,267,2.0,False
+queue_backlog,311.5,-7.75,901,290,3.0,False
+queue_inflight,290.5,-28.75,907,9807,3.0,False

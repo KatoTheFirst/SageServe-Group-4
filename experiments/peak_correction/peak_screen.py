@@ -12,7 +12,7 @@ from experiments.peak_correction.run_holdout import TRACE, run
 ROOT = Path("results/peak_screen").resolve()
 INPUT = ROOT / "inputs"
 OUT = Path(__file__).with_name("peak_screen_results")
-MODES = ("original", "queue", "pool", "queue_pressure", "queue_bloom", "deadline_trend")
+MODES = ("original", "queue", "pool", "queue_pressure", "queue_bloom", "deadline_trend", "queue_backlog", "queue_inflight")
 END = 4 * 3600
 
 
@@ -38,9 +38,9 @@ def prepare():
     print(f"Warmup at {start//3600}:00, scoring hours {last-2} through {last} inclusive", flush=True)
 
 
-def simulate(mode):
-    extra = [f"end_time={END}", f"trace.dir={INPUT.as_posix()}", f"global_arbiter.arima_traces={INPUT.as_posix()}"]
-    if mode in ("queue", "queue_pressure", "queue_bloom"):
+def simulate(mode, root=ROOT, seed=0):
+    extra = [f"seed={seed}", f"end_time={END}", f"trace.dir={INPUT.as_posix()}", f"global_arbiter.arima_traces={INPUT.as_posix()}"]
+    if mode in ("queue", "queue_pressure", "queue_bloom", "queue_backlog", "queue_inflight"):
         extra += [f"controller.regions.{r}.model_endpoints.{i}.model_endpoint_router=queue_router"
                   for r in range(3) for i in range(4)]
     if mode == "pool":
@@ -49,13 +49,17 @@ def simulate(mode):
         extra += [f"controller.regions.{r}.arbiter=adaptive_pressure" for r in range(3)]
     if mode == "queue_bloom":
         extra += [f"controller.regions.{r}.arbiter=bloom_capacity" for r in range(3)]
+    if mode == "queue_backlog":
+        extra += [f"controller.regions.{r}.arbiter=backlog_capacity" for r in range(3)]
+    if mode == "queue_inflight":
+        extra += [f"controller.regions.{r}.arbiter=pending_capacity" for r in range(3)]
     if mode == "deadline_trend":
         extra += ["queue_policy=dpa", "global_arbiter=milp_adaptive"]
-    run(mode, ROOT, {mode: {}}, "peak", extra)
+    run(mode, root, {mode: {}}, "peak", extra)
 
 
-def metrics(mode):
-    folder = ROOT / mode
+def metrics(mode, root=ROOT):
+    folder = root / mode
     events = pd.read_csv(folder / "simulator.csv")
     if events.empty or tuple(events[["time", "event"]].iloc[-1]) != (END, "end"):
         raise ValueError(f"Incomplete run: {mode}")
@@ -86,6 +90,7 @@ def metrics(mode):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--resume", action="store_true", help="Reuse completed runs from this screen")
+    parser.add_argument("--explore", action="store_true", help="Evaluate every variant even after a pass")
     args = parser.parse_args()
     if not args.resume:
         prepare()
@@ -93,11 +98,13 @@ def main():
             list(pool.map(simulate, MODES[:2]))
     ref = metrics("original")
     records = [ref.assign(policy="original")]
+    totals = [{"policy": "original", "instance_hours": ref.ih.sum(), "delta_ih": 0.0,
+               "iw_pending": ref.iw_pending.sum(), "niw_pending": ref.niw_pending.sum()}]
     OUT.mkdir(exist_ok=True)
     found = False
     for mode in MODES[1:]:
         if not (ROOT / mode).exists():
-            if found and len(records) >= 3:
+            if found and len(records) >= 3 and not args.explore:
                 continue
             simulate(mode)
         m = metrics(mode)
@@ -106,6 +113,10 @@ def main():
         passed = delta.ih.sum() < 0 and held.all()
         records.append(m.join(delta.add_prefix("delta_")).assign(policy=mode, quality_held=held, passed=passed))
         pd.concat(records).rename_axis("model").to_csv(OUT / "comparison.csv")
+        totals.append({"policy": mode, "instance_hours": m.ih.sum(), "delta_ih": delta.ih.sum(),
+                       "iw_quality_held_models": int(held.sum()), "passes_cost_and_iw": passed,
+                       "iw_pending": m.iw_pending.sum(), "niw_pending": m.niw_pending.sum()})
+        pd.DataFrame(totals).to_csv(OUT / "summary.csv", index=False)
         print(mode, "delta IH", delta.ih.sum(), "models held", int(held.sum()), "passes", passed, flush=True)
         found = found or passed
 
