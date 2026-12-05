@@ -1,4 +1,6 @@
-"""Hai biến thể mặc định tắt (TIEU_CHI.md mục 5); không đổi hành vi của class cũ."""
+"""Biến thể mặc định tắt (TIEU_CHI.md mục 5, TIEU_CHI_GD2.md mục 5); không đổi hành vi của class cũ."""
+import logging
+
 import numpy as np
 
 from arbiter import GlobalArbiterARIMAChecking
@@ -92,3 +94,65 @@ class RisingForecast(MilpGlobalArbiter):
             "rising": rising, "pred_mean_tpm": pred_mean, "past_mean_tpm": past_mean,
         })
         return target
+
+
+FLOOR = 2   # sàn số máy của một endpoint (MIN_DEPLOYMENT_INSTANCES)
+
+
+class MemoryRules(GlobalArbiterARIMAChecking):
+    """GĐ2 (TIEU_CHI_GD2.md mục 5): luật bộ nhớ của AdaptivePressure cho Bloom và Llama-2, ngưỡng giữ nguyên.
+    Tăng: bộ nhớ > 80%, ILP hết phần tăng (δ ≤ 0), không có máy đang khởi động, hết cooldown, dưới trần.
+    Trả: thừa liên tục ≥ 600 s (không có máy đang khởi động, ready > sàn, util·ready/(ready−1) < 0,55) và δ ≥ 0.
+    Còn lại chuyển cho LT-UA gốc. Mỗi lần luật kích hoạt ghi
+    MEMRULE,<giây>,<vùng>,<mô hình>,<up|down|up_fail>,<lý do>,<bộ nhớ>,<ready>,<pending>,<δ>
+    (up_fail: luật đòi tăng mà không tăng được; tối đa 1 dòng/phút/endpoint/lý do)."""
+    UP_UTIL, SPARE_UTIL, SPARE_SECONDS = 0.8, 0.55, 600
+
+    def __init__(self, cluster, overheads):
+        super().__init__(cluster, overheads)
+        self.low_since = {}
+        self._fail_minute = {}
+
+    def _memrule(self, endpoint, action, reason, utilization, ready, pending, delta):
+        if action == "up_fail":
+            key, minute = (endpoint.model_name, reason), int(clock() // 60)
+            if self._fail_minute.get(key) == minute:
+                return
+            self._fail_minute[key] = minute
+        region = getattr(getattr(self.cluster, "region", None), "region_name", "?")
+        logging.info(f"MEMRULE,{clock()},{region},{endpoint.model_name},{action},{reason},"
+                     f"{utilization},{ready},{pending},{delta}")
+
+    def scale(self, model_endpoint):
+        name = model_endpoint.model_name
+        if name in MODELS:
+            utilization = self.memory_utilization(model_endpoint)
+            ready, pending = model_endpoint.instance_counts()
+            floor = max(FLOOR, model_endpoint.min_instances)
+            spare = (not pending and ready > floor and utilization is not None
+                     and utilization * ready / (ready - 1) < self.SPARE_UTIL)
+            now = clock()
+            if not spare:
+                self.low_since.pop(name, None)
+            elif name not in self.low_since:
+                self.low_since[name] = now
+            delta = self.changes.get(name, 0)
+            if self._can_scale(model_endpoint) and not pending:
+                if utilization is not None and utilization > self.UP_UTIL and delta <= 0:
+                    cap = model_endpoint.max_instances
+                    if cap is not None and ready >= cap:
+                        self._memrule(model_endpoint, "up_fail", "tran", utilization, ready, pending, delta)
+                    elif self._scale_up(model_endpoint, "request"):
+                        self._memrule(model_endpoint, "up", "bo_nho_tren_80", utilization, ready, pending, delta)
+                        self.log_state(model_endpoint, utilization)
+                        return
+                    else:
+                        self._memrule(model_endpoint, "up_fail", "khong_cap_duoc_may", utilization, ready, pending,
+                                      delta)
+                if spare and delta >= 0 and now - self.low_since[name] >= self.SPARE_SECONDS:
+                    if self._scale_down(model_endpoint, "request"):
+                        self.low_since[name] = now
+                        self._memrule(model_endpoint, "down", "thua_600s", utilization, ready, pending, delta)
+                        self.log_state(model_endpoint, utilization)
+                        return
+        super().scale(model_endpoint)

@@ -32,6 +32,9 @@ MODES = {   # tên: (cấu hình global_arbiter.k=v, override thêm)
     "trend_pressure": ({}, ["global_arbiter=milp_adaptive"] + [p + "adaptive_pressure" for p in REGION]),
     "sustained_l2": ({}, ["global_arbiter=milp_sustained_l2"] + [p + "pressure_release" for p in REGION]),
     "rising": ({}, ["global_arbiter=milp_rising"]),
+    # GĐ2 (TIEU_CHI_GD2.md mục 5)
+    "p1": ({"peak_correction": "none"}, [p + "memory_rules" for p in REGION]),
+    "p2": ({}, ["global_arbiter=milp_sustained_l2"] + [p + "memory_rules" for p in REGION]),
 }
 DROP = ("arbiters", "region_routers", "request_nodes", "schedulers", "server.csv")
 RAM_MAX, DISK_MIN_GB = 70, 15.5 * 1.2
