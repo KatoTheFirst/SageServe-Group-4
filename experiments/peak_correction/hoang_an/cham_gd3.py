@@ -147,7 +147,7 @@ def score(df, tol):
     return k, pd.DataFrame(det), p
 
 
-def plot(df, out):
+def plot(df, out, pairs=None):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -164,9 +164,15 @@ def plot(df, out):
                 continue
             kw = dict(facecolors="white", edgecolors=col, linewidths=2) if mode == "none" else dict(color=col)
             ax.scatter(e.ih, e.p95, marker=mk, s=60, label=lab, zorder=3, **kw)
-            for r in e.itertuples():
-                ax.annotate(f"s{r.seed}", (r.ih, r.p95), xytext=(5, 4), textcoords="offset points", fontsize=7,
-                            color="#555")
+            for i, r in enumerate(e.sort_values("p95").itertuples()):
+                txt = f"s{r.seed}"
+                if mode == "p1" and pairs is not None:
+                    pr = pairs[(pairs.slice == sl) & (pairs.seed == r.seed)].iloc[0]
+                    if not pr.dat:   # vòng đỏ + lý do trượt
+                        ax.scatter(r.ih, r.p95, s=220, facecolors="none", edgecolors="#c0392b", linewidths=1.6, zorder=4)
+                        txt += f" trượt: {pr.truot.replace('bloom-176b vi phạm', 'Bloom vi phạm IW-N')}"
+                ax.annotate(txt, (r.ih, r.p95), xytext=(8, -10 + 9 * i), textcoords="offset points", fontsize=7,
+                            color="#c0392b" if "trượt" in txt else "#555")
         ax.set_title(VI[sl], fontsize=10)
         ax.set_xlabel("Giờ máy ngày đầu (bỏ giờ khởi động)")
         ax.grid(alpha=.3)
@@ -174,7 +180,8 @@ def plot(df, out):
             ax.spines[sp].set_visible(False)
     axes[0].set_ylabel("TTFT P95 IW Llama-2 (s)")
     axes[0].legend(fontsize=8, frameon=False)
-    fig.suptitle("GĐ3: P1 và Reactive, 3 seed (s0–s2), mỗi lát chấm ngày đầu", fontsize=11)
+    n = "" if pairs is None else f"; P1 đạt {int(pairs.dat.sum())}/{len(pairs)} cặp (cần 6/6)"
+    fig.suptitle(f"GĐ3: P1 và Reactive, 3 seed (s0–s2), chấm ngày đầu mỗi lát{n}", fontsize=11)
     fig.tight_layout()
     fig.savefig(out / "gd3_gio_may_p95.png", dpi=160)
 
@@ -209,8 +216,12 @@ def main(out):
     if len(pairs):
         print(f"\nP1 {'ĐẠT' if len(pairs) == 6 and pairs.dat.all() else 'KHÔNG ĐẠT'} GĐ3 "
               f"({int(pairs.dat.sum())}/{len(pairs)} cặp đạt; cần 6/6)")
-    plot(df, out)
+    plot(df, out, pairs)
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    if sys.argv[2:] == ["--chi-ve"]:   # vẽ lại từ CSV đã chấm
+        o = Path(sys.argv[1])
+        plot(pd.read_csv(o / "so_lieu.csv"), o, pd.read_csv(o / "cham_cap.csv"))
+    else:
+        main(Path(sys.argv[1]))
