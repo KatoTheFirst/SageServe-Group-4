@@ -1,6 +1,8 @@
-# Tiêu chí giai đoạn 3 (hoang_an): kiểm xác nhận P1, bản đề xuất, chờ duyệt
+# Tiêu chí giai đoạn 3 (hoang_an): kiểm xác nhận P1
 
-Ghi ngày 06/12/2026, trước mọi bài GĐ3. Chưa có số nào của GĐ3.
+Ghi ngày 06/12/2026, trước mọi bài GĐ3. Chưa có số nào của GĐ3. Người dùng duyệt 06/12/2026 với 4 sửa (lát A = A2; quy tắc k mới; mục Hạn chế; trạng thái duyệt của nhóm trưởng).
+
+- **Chạy trước khi nhóm trưởng duyệt.** Nhóm trưởng xem sau; nếu nhóm trưởng đổi tiêu chí thì chạy lại theo tiêu chí mới.
 
 - **P1 giữ nguyên code của commit `f15d951`:** `peak_correction=none` + `MemoryRules` ở 3 vùng (`TIEU_CHI_GD2.md` mục 5). GĐ3 không sửa P1, không dò tham số.
 - **Công khai:** người viết đã thấy toàn bộ số GĐ1 và GĐ2 (`KET_LUAN_GD2.md`).
@@ -34,15 +36,17 @@ Cách tìm: explorer rà code và README trong `experiments/`, `configs/`, `docs
 - Lát B (giờ 0–48, chấm thứ Sáu) **đạt** điều kiện.
 - Lát A như đã giao (giờ 96–144, chấm thứ Ba) **không đạt**: thứ Ba là ngày thiết kế của cả lead lần tôi, θ cũng đo trên ngày này. Trace ngày `composed_day_3regions_v2` và giờ 96–120 của trace tuần là hai lần lấy mẫu riêng của cùng một ngày Azure (`REPRODUCE.md:67-68`; `docs/TRACE_SPEC.md` T7c yêu cầu tương quan theo giờ ≥ 0,95). Chưa so từng dòng, nhưng dù không trùng dòng thì vẫn là cùng ngày và cùng phân bố.
 
-**Chờ duyệt: chọn lát A**
+**Các lựa chọn lát A đã cân nhắc (đã chọn A2)**
 
 | Lựa chọn | Giờ, ngày chấm | Ưu | Nhược |
 |---|---|---|---|
-| **A1 (đề xuất)** | 24–72, chấm thứ Bảy, Chủ Nhật làm đuôi | Không dùng cho việc chọn nào, đúng điều kiện đã giao. Cùng lát B cho một ngày thường (thứ Sáu) và một ngày cuối tuần. | Tải IW cuối tuần thấp: theo T30, đỉnh thứ Bảy thấp hơn khoảng 56% so với trung bình đỉnh thứ Hai–Năm, đo trên một chuỗi đỉnh của trace v2 (`KIEM_TRA_tuan6.md:16,83`); chưa đo lại cho từng mô hình, nên phép thử nhẹ hơn. IW-N thứ Bảy có lấp bằng request ngày khác. |
-| A2 | 72–120, chấm thứ Hai, thứ Ba làm đuôi | Ngày thường, tải giống các ngày thiết kế. Lần dùng duy nhất là hiệu chỉnh biên đỉnh, mà biên này không có tác dụng trong P1 lẫn Reactive. | Lead đã dùng ngày này để chọn tham số, nên không thỏa đúng chữ điều kiện đã giao. |
+| A1 (đề xuất trong bản nháp) | 24–72, chấm thứ Bảy, Chủ Nhật làm đuôi | Không dùng cho việc chọn nào, đúng điều kiện đã giao. Cùng lát B cho một ngày thường (thứ Sáu) và một ngày cuối tuần. | Tải IW cuối tuần thấp: theo T30, đỉnh thứ Bảy thấp hơn khoảng 56% so với trung bình đỉnh thứ Hai–Năm, đo trên một chuỗi đỉnh của trace v2 (`KIEM_TRA_tuan6.md:16,83`); chưa đo lại cho từng mô hình, nên phép thử nhẹ hơn. IW-N thứ Bảy có lấp bằng request ngày khác. |
+| **A2 (đã chọn)** | 72–120, chấm thứ Hai, thứ Ba làm đuôi | Ngày thường, tải giống các ngày thiết kế. Lần dùng duy nhất là hiệu chỉnh biên đỉnh, mà biên này không có tác dụng trong P1 lẫn Reactive. | Lead đã dùng ngày này để chọn tham số, nên không thỏa đúng chữ điều kiện đã giao. |
 | A3 | 96–144 như đã giao | Không đổi kế hoạch | Không độc lập. Chỉ đo thêm được độ bền theo seed trên ngày thiết kế, không phải kiểm xác nhận. |
 
-Phần dưới viết cho hai lát "A" và "B". Lát A là lựa chọn được duyệt.
+**Đã chọn (người dùng duyệt 06/12/2026): lát A = A2, giờ 72–120, chấm thứ Hai (giờ 72–96), thứ Ba làm đuôi.** Lý do: thứ Hai lead chỉ dùng để chọn biên đỉnh ILP; P1 và Reactive không dùng biên này (`peak_correction=none`; Reactive không có ILP). Thiết kế P1 dựa trên thứ Ba, Tư, Năm. Đuôi thứ Ba chỉ để NIW của thứ Hai chạy hết hạn, không chấm.
+
+Lát B giữ nguyên: giờ 0–48, chấm thứ Sáu, thứ Bảy làm đuôi.
 
 ## 2. Bài chạy
 
@@ -54,8 +58,8 @@ Phần dưới viết cho hai lát "A" và "B". Lát A là lựa chọn được
 
 Tổng 14 bài.
 
-- **Trace:** cắt 48 giờ từ trace tuần bằng `pilot.prepare(..., first_hour, 48, ...)`, chép (không link) trace tuần vào `traces/` của worktree. Kiểm sha256 của trace tuần trước và sau, xóa bản chép sau khi cắt xong.
-- **Dự báo ARIMA:** cắt đúng như `pilot.prepare`, tức lấy các dòng của dự báo tuần trong cửa sổ rồi dời `Time` và `issue_time`. Dự báo tuần là nhân quả (mỗi giờ chỉ huấn luyện trên 60 phút trước đó; `generate_causal_arima_forecasts.py:4-5,55`). Riêng giờ 0 của tuần dùng trung bình của chính giờ đó (`:52-54`). Giờ này rơi đúng vào giờ khởi động của lát B, nên không tính vào giờ máy, nhưng vẫn ảnh hưởng ILP giờ đầu của P1. Ghi lại như một hạn chế.
+- **Trace:** cắt 48 giờ từ trace tuần bằng `pilot.prepare(..., first_hour, 48, ...)` với `first_hour` = 72 (lát A) và 0 (lát B), chép (không link) trace tuần vào `traces/` của worktree. Kiểm sha256 của trace tuần trước và sau, xóa bản chép sau khi cắt xong.
+- **Dự báo ARIMA:** cắt đúng như `pilot.prepare`, tức lấy các dòng của dự báo tuần trong cửa sổ rồi dời `Time` và `issue_time`. Dự báo tuần là nhân quả (mỗi giờ chỉ huấn luyện trên 60 phút trước đó; `generate_causal_arima_forecasts.py:4-5,55`). Riêng giờ 0 của tuần dùng trung bình của chính giờ đó (`:52-54`). Giờ này rơi đúng vào giờ khởi động của lát B (xem mục 6).
 - **Seed** chỉ đổi phần ngẫu nhiên của mô phỏng (`random.seed(cfg.seed)`, `run.py:83`; độ trễ định tuyến ở `global_router.py:119-124`). Trace và dự báo giữ nguyên.
 - **Mô phỏng chạy 172.800 s.** `run_holdout.run` cố định `end_time=86400`, nên dùng script chạy riêng `chay_gd3.py` trong thư mục này. Lệnh giữ nguyên các tham số khác của `run_holdout`, chỉ đổi `end_time` và tên trace. Script và test được commit trước bài đầu. Code P1 không đổi.
 
@@ -69,21 +73,27 @@ Tổng 14 bài.
 
 ## 4. Chấm
 
-Dung sai giữ nguyên `TIEU_CHI_GD2.md` mục 7, dùng số không làm tròn:
+δ và d giữ nguyên `TIEU_CHI_GD2.md` mục 7, dùng số không làm tròn. Cột k dưới đây là k GĐ2:
 
-| Mô hình | δ P95 (s) | Dung sai vi phạm (điểm %) | k (request) |
+| Mô hình | δ P95 (s) | Dung sai vi phạm (điểm %) | k GĐ2 (request) |
 |---|---:|---:|---:|
 | Bloom | 0,018405 | d_N tầng IW-N = 0,040245 | 7 |
 | Llama-2 | 0,013927 | 0,146646 | 233 |
 | Llama-3.1 | 0,001029 | 0 | 0 |
 | Llama-3.2 | 0,001462 | 0 | 0 |
 
+**k cho chỉ số NIW mới** (mục 3), tính riêng cho từng lát L và từng mô hình m:
+
+`k_m(L) = max(k GĐ2_m, max_s NIW_R,m,s(L) − min_s NIW_R,m,s(L))`, với s chạy qua 3 seed 0, 1, 2 của Reactive trên lát L.
+
+Quy tắc chỉ dùng số Reactive, không dùng số P1. Bảng chấm ghi rõ k đã tính và phần nào quyết định (k GĐ2 hay dao động Reactive).
+
 Với mỗi cặp (lát, seed), so P1 với Reactive cùng lát và cùng seed:
 
 1. Giờ máy ngày đầu của P1 < Reactive.
 2. Với mỗi mô hình m: `P95_m ≤ 1,10 × P95_R,m + δ_m`.
 3. Bloom: `vi phạm IW-N ≤ R + d_N`. Các mô hình Llama: `vi phạm IW ≤ R + d_m`.
-4. Với mỗi mô hình m: `NIW xong sau hạn_m ≤ R_m + k_m`.
+4. Với mỗi mô hình m: `NIW xong sau hạn_m ≤ R_m + k_m(lát)`.
 
 - **P1 đạt GĐ3** khi cả 6 cặp (2 lát × 3 seed) thỏa đủ 4 điều trên. Trượt một cặp là trượt GĐ3. Không chạy thêm seed để "gỡ".
 - **Ghi thêm, không dùng để chấm:**
@@ -92,12 +102,11 @@ Với mỗi cặp (lát, seed), so P1 với Reactive cùng lát và cùng seed:
   - NIW chờ lớn nhất trong ngày đầu;
   - ngày sau của lát;
   - LT-UA gốc.
-- **Lưu ý về dung sai:** δ, d, k đo ở thứ Ba (ngày thiết kế), seed 0–4 của D48. Áp cho ngày khác và chỉ số NIW mới là giữ nguyên quy ước GĐ2, không đo lại. Với chỉ số NIW mới, k = 7 của Bloom có thể chặt hơn dao động thật.
 
 ## 5. Thực thi, thời gian và dung lượng
 
 - **Thứ tự:** sau khi duyệt, commit `chay_gd3.py` + test + script chấm. Chạy test cũ và test mới, tất cả qua mới chạy. Cắt trace, kiểm sha256, rồi chạy 14 bài.
-- **Song song:** tối đa 3 bài; mỗi bài chỉ khởi động khi RAM < 70% (như `chay.py`). Máy có 15,7 GB RAM, lúc nghỉ đã dùng 45%. Bài 24 giờ có RSS đỉnh 1,0–1,3 GB. Nếu RSS tăng theo độ dài mô phỏng, thực tế có thể chỉ chạy được 2 bài song song.
+- **Song song:** 2 bài (người dùng duyệt); mỗi bài chỉ khởi động khi RAM < 70% (như `chay.py`) và ổ E còn ≥ 8 GB trống.
 - **Kết quả thô:** `E:/SageServe_results_caitien/gd3/<lát>/<phương án>_seed<k>`, một tiến trình ghi mỗi thư mục. Sau mỗi bài xóa các thư mục như `chay.py` (`DROP`) và xóa `*.stdout`, vì `run.log` đủ để đếm MEMRULE.
 
 **Ước tính thời gian**, suy từ 1 ngày ở GĐ2 (P1 1.888–2.537 s, Reactive 1.621–1.690 s khi chạy 3 bài song song), giả định 48 giờ tốn gấp 2 lần:
@@ -108,7 +117,7 @@ Với mỗi cặp (lát, seed), so P1 với Reactive cùng lát và cùng seed:
 | Reactive | 6 | khoảng 3.300–3.400 s |
 | Tổng tuần tự | | khoảng 15–17 giờ |
 
-Chạy 3 song song mất khoảng 6–7 giờ, 2 song song khoảng 8–9 giờ. Chưa đo. Thứ Bảy tải thấp, có thể nhanh hơn.
+Chạy 2 song song khoảng 8–9 giờ. Chưa đo. Thứ Bảy tải thấp, có thể nhanh hơn.
 
 **Ước tính dung lượng ổ E** (đang trống 24 GB):
 
@@ -122,3 +131,10 @@ Chạy 3 song song mất khoảng 6–7 giờ, 2 song song khoảng 8–9 giờ.
 - Đỉnh khoảng 18–20 GB, còn trống khoảng 4–6 GB.
 - **Cổng:** chỉ khởi động một bài khi ổ E còn ≥ 8 GB trống. Không đủ thì dừng và báo, không xóa gì.
 - Nếu cần chỗ, có thể xóa `memory/` của từng bài sau khi đã tính và lưu giờ máy, tiết kiệm khoảng 6 GB. Việc này phải xin duyệt riêng.
+
+## 6. Hạn chế
+
+- **Giờ 0 của lát B:** dự báo ARIMA cho giờ 0 của tuần dùng trung bình của chính giờ đó, tức thấy trước giờ 0. Giờ này không tính vào giờ máy, nhưng ảnh hưởng ILP giờ đầu của P1.
+- **δ, d đo trên ngày thiết kế:** δ, d (và k GĐ2) lấy từ seed 0–4 của D48 thứ Ba. Áp cho thứ Hai và thứ Sáu là giữ quy ước GĐ2, không đo lại. Riêng k được nới theo dao động Reactive trên từng lát (mục 4).
+- **Đuôi lát A là thứ Ba (ngày thiết kế):** chỉ dùng để NIW của thứ Hai chạy hết hạn, không chấm.
+- **3 seed** chỉ đổi phần ngẫu nhiên của định tuyến; trace và dự báo giữ nguyên, nên không đo được dao động do lấy mẫu trace.
