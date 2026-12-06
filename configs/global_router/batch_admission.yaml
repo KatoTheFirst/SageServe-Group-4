@@ -1,0 +1,5 @@
+defaults:
+  - probabilistic
+  - _self_
+_target_: experiments.peak_correction.batch_admission.BatchAdmissionRouter
+admission_mode: local

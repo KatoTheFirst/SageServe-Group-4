@@ -1,5 +1,9 @@
 # Kết quả cải tiến SageServe
 
+[Báo cáo chi tiết về `admit_paced`](BAO_CAO_ADMIT_PACED.md).
+
+**Ứng viên mới trên ba giờ cao điểm là chuyển NIW Bloom sang vùng còn rảnh mỗi ba giây** (`admit_paced`). Trên seed 0, giờ máy giảm từ 319,25 xuống 317,25 và NIW còn chờ giảm từ 1.618 xuống 224 so với LT-UA gốc. Trên seed 1, giờ máy giảm từ 321,75 xuống 316,00 và NIW tồn giảm từ 311 xuống 224. Tỷ lệ vi phạm SLA IW của Bloom và Llama-2 giảm ở cả hai seed, hai mô hình Llama nhỏ giữ mức 0%. Mức tăng TTFT P95 lớn nhất là 0,649 ms ở Llama-3.2 trên seed 1, với tổng IW tồn tăng 7 yêu cầu trên seed này. Kết quả hiện áp dụng cho cửa sổ 18:00–21:00 thứ Ba. [Cách chạy và đối chứng](peak_screen_results/README.md#dùng-năng-lực-hiện-có-để-xử-lý-niw-của-bloom) · [Số liệu từng mô hình](peak_screen_results/admission.csv).
+
 Kết quả bổ sung trên cùng đoạn cao điểm cho thấy `queue_batch_scale` giảm NIW còn chờ ở seed 1 từ 1.424 xuống 222 so với `queue_pressure`, nhưng dùng thêm 21,5 giờ máy. `queue_pressure` vẫn tiết kiệm giờ máy so với LT-UA gốc trên cả hai seed. [Thử nghiệm giảm NIW tồn](peak_screen_results/README.md#giảm-niw-tồn-của-queue_pressure) · [CSV hai seed](peak_screen_results/retention.csv).
 
 Mục tiêu hiện tại là giảm tổng giờ máy so với **LT-UA gốc**, giữ hoặc giảm cả TTFT P95 và tỷ lệ vi phạm SLA IW ở **từng mô hình**. Các lượt dùng seed 0. Với mô phỏng ngắn, cần đọc thêm số yêu cầu chưa hoàn tất khi dừng để tránh đánh giá quá cao một cấu hình chỉ trì hoãn công việc.

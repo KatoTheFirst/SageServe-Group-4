@@ -40,14 +40,17 @@ def prepare():
 
 def simulate(mode, root=ROOT, seed=0):
     extra = [f"seed={seed}", f"end_time={END}", f"trace.dir={INPUT.as_posix()}", f"global_arbiter.arima_traces={INPUT.as_posix()}"]
-    if mode in ("queue", "queue_pressure", "queue_bloom", "queue_backlog", "queue_inflight",
-                "queue_retention", "queue_batch_scale"):
+    admission = mode in ("admit_local", "admit_remote", "admit_paced", "admit_observe")
+    if admission or mode in ("queue", "queue_pressure", "queue_bloom", "queue_backlog", "queue_inflight",
+                             "queue_retention", "queue_batch_scale"):
         extra += [f"controller.regions.{r}.model_endpoints.{i}.model_endpoint_router=queue_router"
                   for r in range(3) for i in range(4)]
     if mode == "pool":
         extra.append("router.token_count=pool")
-    if mode == "queue_pressure":
+    if mode == "queue_pressure" or admission:
         extra += [f"controller.regions.{r}.arbiter=adaptive_pressure" for r in range(3)]
+    if admission:
+        extra += ["global_router=batch_admission", f"global_router.admission_mode={mode.removeprefix('admit_')}"]
     if mode == "queue_bloom":
         extra += [f"controller.regions.{r}.arbiter=bloom_capacity" for r in range(3)]
     if mode == "queue_backlog":
