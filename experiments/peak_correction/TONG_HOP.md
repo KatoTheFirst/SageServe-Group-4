@@ -1,5 +1,7 @@
 # Kết quả cải tiến SageServe
 
+Kết quả bổ sung trên cùng đoạn cao điểm cho thấy `queue_batch_scale` giảm NIW còn chờ ở seed 1 từ 1.424 xuống 222 so với `queue_pressure`, nhưng dùng thêm 21,5 giờ máy. `queue_pressure` vẫn tiết kiệm giờ máy so với LT-UA gốc trên cả hai seed. [Thử nghiệm giảm NIW tồn](peak_screen_results/README.md#giảm-niw-tồn-của-queue_pressure) · [CSV hai seed](peak_screen_results/retention.csv).
+
 Mục tiêu hiện tại là giảm tổng giờ máy so với **LT-UA gốc**, giữ hoặc giảm cả TTFT P95 và tỷ lệ vi phạm SLA IW ở **từng mô hình**. Các lượt dùng seed 0. Với mô phỏng ngắn, cần đọc thêm số yêu cầu chưa hoàn tất khi dừng để tránh đánh giá quá cao một cấu hình chỉ trì hoãn công việc.
 
 ## Từ trace dev đến trace 24 giờ

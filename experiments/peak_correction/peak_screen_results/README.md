@@ -18,3 +18,14 @@ Giờ máy cộng cực đại số máy ở mỗi ô 15 phút trong 18:00–21:
 Tái lập toàn bộ các phương án từ gốc repo bằng `python -m experiments.peak_correction.peak_screen --explore`. Bỏ `--explore` để dừng thử phương án mới khi đã có một cấu hình đạt và ít nhất hai phương án đã được chấm. Tùy chọn `--resume` dùng lại các lượt đã hoàn thành trong cùng thí nghiệm. Kết quả chỉ áp dụng cho lát cắt khởi động từ 17:00, seed 0.
 
 Chạy `python -m experiments.peak_correction.validate_peak` sau bước sàng lọc để đối chiếu lại với LT-UA gốc bằng seed 1 trên cùng lát cắt. Tệp `summary.csv` tổng hợp seed 0, `comparison.csv` chứa đầy đủ số liệu từng mô hình và `validation_seed1.csv` ghi kết quả kiểm chứng. [Kết luận và số liệu xuyên suốt các thí nghiệm](../TONG_HOP.md).
+
+## Giảm NIW tồn của queue_pressure
+
+Chạy `python -m experiments.peak_correction.retention_peak` sau hai bước trên. Hai cấu hình bổ sung chỉ đổi quyết định cấp máy cho Bloom theo hàng đợi batch trong vùng. `queue_retention` trì hoãn thu hồi máy khi có yêu cầu chờ đủ 60 giây và cho kết quả trùng với queue_pressure trên hai seed. `queue_batch_scale` cho phép bổ sung một máy khi có yêu cầu chờ ít nhất 300 giây, bộ nhớ đang dùng ít nhất 55% và chưa có máy đang khởi động. Các lần tăng theo tín hiệu batch cách nhau ít nhất 600 giây.
+
+| Seed | NIW tồn gốc → queue_pressure → queue_batch_scale | Giờ máy gốc → queue_pressure → queue_batch_scale |
+|---|---:|---:|
+| 0 | 1.618 → 280 → 223 | 319,25 → 312,00 → 334,75 |
+| 1 | 311 → 1.424 → 222 | 321,75 → 311,75 → 333,25 |
+
+Trên seed 1, cấu hình bổ sung máy xử lý thêm 1.202 NIW trước khi dừng so với queue_pressure và tốn thêm 21,5 giờ máy. Giờ máy vượt LT-UA gốc ở cả hai seed. Số liệu tính trên lát cắt ba giờ, không xác định yêu cầu nào cuối cùng vi phạm hạn NIW 24 giờ. [CSV từng mô hình](retention.csv).

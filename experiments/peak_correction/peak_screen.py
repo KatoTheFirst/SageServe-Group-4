@@ -40,7 +40,8 @@ def prepare():
 
 def simulate(mode, root=ROOT, seed=0):
     extra = [f"seed={seed}", f"end_time={END}", f"trace.dir={INPUT.as_posix()}", f"global_arbiter.arima_traces={INPUT.as_posix()}"]
-    if mode in ("queue", "queue_pressure", "queue_bloom", "queue_backlog", "queue_inflight"):
+    if mode in ("queue", "queue_pressure", "queue_bloom", "queue_backlog", "queue_inflight",
+                "queue_retention", "queue_batch_scale"):
         extra += [f"controller.regions.{r}.model_endpoints.{i}.model_endpoint_router=queue_router"
                   for r in range(3) for i in range(4)]
     if mode == "pool":
@@ -53,6 +54,10 @@ def simulate(mode, root=ROOT, seed=0):
         extra += [f"controller.regions.{r}.arbiter=backlog_capacity" for r in range(3)]
     if mode == "queue_inflight":
         extra += [f"controller.regions.{r}.arbiter=pending_capacity" for r in range(3)]
+    if mode == "queue_retention":
+        extra += [f"controller.regions.{r}.arbiter=backlog_retention" for r in range(3)]
+    if mode == "queue_batch_scale":
+        extra += [f"controller.regions.{r}.arbiter=backlog_scale_up" for r in range(3)]
     if mode == "deadline_trend":
         extra += ["queue_policy=dpa", "global_arbiter=milp_adaptive"]
     run(mode, root, {mode: {}}, "peak", extra)
