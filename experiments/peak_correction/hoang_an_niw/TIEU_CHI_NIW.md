@@ -49,3 +49,22 @@ Một biến thể V **đạt** khi ở **cả 4 seed** s ∈ {0, 1, 2, 3}, so v
 - **Mặc định tắt:** `models=[bloom-176b]` (cấu hình mặc định) giống hệt `admit_paced`, có test so cả trạng thái hàng đợi và số lần chuyển (`tests/test_hoang_an_niw_admission.py`).
 - **Dự đoán ghi trước:** (a) và (b) đạt cả 4 seed. Điểm có thể không đạt: Llama-2 giờ máy (nhận thêm tải ở vùng đích), và seed 1 (a) vì ngưỡng +6 so LT-UA gốc.
 - **Nếu F1 không đạt:** chẩn đoán nguyên nhân từ log F1 và ghi biến thể F2 (nhắm đúng nguyên nhân) cùng lý do vào mục này trước khi chạy; tối đa 3 biến thể.
+
+## 5. Kết quả F1 (07/12/2026, 4 seed, chấm đúng mục 3, không đổi gì sau khi thấy số)
+
+**F1 KHÔNG ĐẠT (1/4 seed).** Lệnh chấm: `cham_bien_the f1 0 1 2 3`.
+
+| Seed | NIW tồn F1 / admit_paced / LT-UA gốc | Llama-2 tồn F1 / paced / LT-UA | Kết quả |
+|---|---|---|---|
+| 0 | 446 / 534 / 577 | 242 / 330 / 371 | (b) trượt: Bloom TTFT P95 IW 4,15834 > 4,15243 + 0,001987 |
+| 1 | 495 / 705 / 699 | 293 / 498 / 498 | đạt |
+| 2 | 449 / 735 / 586 | 245 / 532 / 381 | (b) trượt: Llama-3.2 TTFT P95 IW 1,15154 > 1,15001 + 0,001506 |
+| 3 | 529 / 718 / 512 | 324 / 514 / 304 | (a) trượt: 529 > 512 |
+
+Nhận xét (số đã có): F1 giảm Llama-2 tồn rõ ở cả 4 seed so với `admit_paced`, nên (a) đạt ở seed 0–2. Hai lần trượt (b) là chênh P95 rất nhỏ (0,004 s Bloom; 0,0015 s Llama-3.2, mô hình F1 không chạm tới), cỡ nhiễu giữa seed; theo luật vẫn tính là trượt. Seed 3 trượt vì Llama-2 vẫn tồn 324 > 304 của LT-UA gốc: chuyển vùng không đủ khi cổng thả NIW 60% ở East US vẫn đóng (mục 2 điểm 3).
+
+## 6. Đối chiếu `admit_paced_hybrid` của lead (commit 087f7e6, ghi trước khi chạy hybrid seed 0 và 1)
+
+- Lead đã chạy hybrid ở seed 2 và 3 (`llama_day_ablation.csv`: NIW tồn 244 và 240, Llama-2 tồn 41 và 38). Chưa có seed 0, 1.
+- Hybrid = `admit_paced` + luật `release_local_llama`: thả NIW Llama-2 tại chỗ khi đầu hàng đợi đã chờ ≥ 45 s, endpoint có 1–4 máy sẵn sàng và bộ nhớ vùng ∈ [60%, 75%). Nhắm đúng cổng 60% (mục 2 điểm 3); không dựa vào giờ trong ngày hay mốc kết thúc.
+- Chạy hybrid seed 0–3 trong worktree riêng (nhánh local gộp `group4/feature/tuan_dat`), chấm bằng đúng tiêu chí mục 3 và cùng w; seed 2 dùng để kiểm tái lập số của lead. Hybrid đạt cả 4 seed thì xác nhận seed 4, 5 như mục 3. Hybrid không do tôi thiết kế nên không tính vào giới hạn 3 biến thể của tôi.
