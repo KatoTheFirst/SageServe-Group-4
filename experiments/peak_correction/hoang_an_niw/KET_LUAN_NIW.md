@@ -63,7 +63,7 @@ NIW tồn / Llama-2 East US tồn:
 | NIW tồn | +8,00 [−65,66; +54,58] | −56,88 [−65,24; −48,61] |
 | Thời gian NIW TB | −56,08 [−66,17; −48,38] | −60,84 [−65,63; −55,98] |
 
-Hybrid có Llama-2 East US tồn đúng 38 ở cả 6 seed (chưa kiểm vì sao giống nhau); `admit_paced` seed 5 = 204 theo nhóm trưởng thấp bất thường so seed 0–4 (534–735), chỉ ghi nhận.
+Hybrid có Llama-2 East US tồn đúng 38 ở cả 6 seed (chưa kiểm vì sao giống nhau); `admit_paced` seed 5 = 204 (`admission_24h_extra_seeds.csv` của lead: Llama-2 chỉ tồn 1, seed 4 là 521), thấp bất thường so seed 0–4 (534–735), chỉ ghi nhận; số seed 4, 5 trùng file đó.
 
 ## 8. Hạn chế
 - Hybrid trượt (b) nên không qua bước xác nhận seed 4, 5; chưa có F2.
