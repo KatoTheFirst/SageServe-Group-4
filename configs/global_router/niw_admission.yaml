@@ -1,0 +1,5 @@
+defaults:
+  - probabilistic
+  - _self_
+_target_: experiments.peak_correction.hoang_an_niw.niw_admission.ModelSetAdmissionRouter
+models: [bloom-176b]

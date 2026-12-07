@@ -1,0 +1,5 @@
+seed,a_niw_ton,b_ok,dat,niw_ton_variant,niw_ton_paced,niw_ton_ltua,llama2_variant,llama2_paced,llama2_ltua,late_true_variant,ly_do
+0,True,False,False,247,534,577,41,330,371,,(b) llama2-70b giờ máy 350 > 342.75 + 5.75
+1,True,True,True,243,705,699,38,498,498,,
+2,True,True,True,244,735,586,41,532,381,,
+3,True,False,False,240,718,512,38,514,304,,(b) llama2-70b giờ máy 348.75 > 341.75 + 5.75; (b) llama3.1-8b TTFT P95 IW 1.36702 > 1.36612 + 0.000874066

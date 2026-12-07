@@ -1,0 +1,83 @@
+
+===== original_seed3
+NIW tồn (completion > 86.400 hoặc chưa xong) theo mô hình × vùng đến:
+region       centralus  eastus  westus
+model_type                            
+bloom-176b          39     105      12
+llama2-70b           0     304       0
+llama3.1-8b          4      13       0
+llama3.2-3b         14      20       1
+  bloom-176b: 156 tồn; đến trong 10 phút cuối 156, 30 phút cuối 156, 60 phút cuối 156; đến sớm nhất 86147 s
+  llama2-70b: 304 tồn; đến trong 10 phút cuối 304, 30 phút cuối 304, 60 phút cuối 304; đến sớm nhất 86041 s
+  llama3.1-8b: 17 tồn; đến trong 10 phút cuối 17, 30 phút cuối 17, 60 phút cuối 17; đến sớm nhất 86389 s
+  llama3.2-3b: 35 tồn; đến trong 10 phút cuối 35, 30 phút cuối 35, 60 phút cuối 35; đến sớm nhất 86335 s
+NIW trễ hạn thật (completion > arrival + 86.400): 0 ({}); chưa xong khi bài kết thúc: 0
+  NIW tồn nhưng xong sau END: 512; thời gian xong sau END (s) {0.5: 34.0, 0.9: 106.0, 0.99: 193.0, 1.0: 234.0}
+Llama-2, đổi số máy trong 60 phút cuối:
+        t    region      model trigger action  before  after  bo_nho              nguon
+82800.274 centralus llama2-70b request   down       6      5   0.185         LT-U(<0,3)
+82815.572 centralus llama2-70b request   down       5      4   0.170         LT-U(<0,3)
+83071.391    eastus llama2-70b request   down       4      3   0.304 luat_bo_nho(>=0,3)
+83265.201    westus llama2-70b request   down       5      4   0.297         LT-U(<0,3)
+Llama-2, 30 phút cuối (số máy, bộ nhớ, NIW chờ ở QM, request chờ trong instance, số vùng khác < 50%):
+    t    region  may  bo_nho  pend_instance  niw_cho_qm  vung_khac_duoi_50
+84600    westus    4   0.383             61           0                  1
+84600 centralus    4   0.165             32           0                  1
+84600    eastus    3   0.534             71           0                  2
+85500    westus    4   0.598            100           0                  1
+85500 centralus    4   0.209             38           0                  0
+85500    eastus    3   0.645             85         327                  1
+85800    westus    4   0.396             65           0                  1
+85800 centralus    4   0.212             40           0                  1
+85800    eastus    3   0.676             81         122                  2
+86100    westus    4   0.515             88           0                  1
+86100 centralus    4   0.167             30           0                  0
+86100    eastus    3   0.704             91          60                  1
+86340    westus    4   0.525             84           0                  1
+86340 centralus    4   0.196             34           0                  0
+86340    eastus    3   0.623             70         258                  1
+86400    westus    4   0.563             89           0                  1
+86400 centralus    4   0.191             39           0                  0
+86400    eastus    3   0.667             86         304                  1
+
+===== paced_seed3
+NIW tồn (completion > 86.400 hoặc chưa xong) theo mô hình × vùng đến:
+region       centralus  eastus  westus
+model_type                            
+bloom-176b          39     105       8
+llama2-70b           0     500      14
+llama3.1-8b          4      13       0
+llama3.2-3b         14      20       1
+  bloom-176b: 152 tồn; đến trong 10 phút cuối 152, 30 phút cuối 152, 60 phút cuối 152; đến sớm nhất 86150 s
+  llama2-70b: 514 tồn; đến trong 10 phút cuối 514, 30 phút cuối 514, 60 phút cuối 514; đến sớm nhất 85881 s
+  llama3.1-8b: 17 tồn; đến trong 10 phút cuối 17, 30 phút cuối 17, 60 phút cuối 17; đến sớm nhất 86389 s
+  llama3.2-3b: 35 tồn; đến trong 10 phút cuối 35, 30 phút cuối 35, 60 phút cuối 35; đến sớm nhất 86335 s
+NIW trễ hạn thật (completion > arrival + 86.400): 0 ({}); chưa xong khi bài kết thúc: 0
+  NIW tồn nhưng xong sau END: 718; thời gian xong sau END (s) {0.5: 36.0, 0.9: 82.0, 0.99: 185.0, 1.0: 234.0}
+Llama-2, đổi số máy trong 60 phút cuối:
+        t    region      model trigger action  before  after  bo_nho                        nguon
+83059.794    eastus llama2-70b request   down       4      3   0.304           luat_bo_nho(>=0,3)
+83265.201    westus llama2-70b request   down       5      4   0.292                   LT-U(<0,3)
+83281.669    westus llama2-70b request   down       4      3   0.291                   LT-U(<0,3)
+83563.948 centralus llama2-70b request   down       3      2   0.267                   LT-U(<0,3)
+83839.515 centralus llama2-70b request     up       2      3   0.673 request_up(luat_bo_nho/LT-U)
+Llama-2, 30 phút cuối (số máy, bộ nhớ, NIW chờ ở QM, request chờ trong instance, số vùng khác < 50%):
+    t    region  may  bo_nho  pend_instance  niw_cho_qm  vung_khac_duoi_50
+84600    westus    3   0.511             61           0                  1
+84600 centralus    3   0.217             32           0                  0
+84600    eastus    3   0.534             71           0                  1
+85500    westus    3   0.707             94          31                  1
+85500 centralus    3   0.413             52           0                  0
+85500    eastus    3   0.645             83         349                  1
+85800    westus    3   0.561             70           0                  1
+85800 centralus    3   0.288             41           0                  0
+85800    eastus    3   0.660             78         129                  1
+86100    westus    3   0.671             92           1                  1
+86100 centralus    3   0.255             34           0                  0
+86100    eastus    3   0.718             91         256                  1
+86340    westus    3   0.635             77          10                  1
+86340 centralus    3   0.326             41           0                  0
+86340    eastus    3   0.637             71         454                  1
+86400    westus    3   0.672             80          14                  1
+86400 centralus    3   0.363             49           0                  0
+86400    eastus    3   0.671             89         500                  1

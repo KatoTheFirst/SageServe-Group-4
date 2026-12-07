@@ -1,0 +1,5 @@
+seed,a_niw_ton,b_ok,dat,niw_ton_variant,niw_ton_paced,niw_ton_ltua,llama2_variant,llama2_paced,llama2_ltua,late_true_variant,ly_do
+0,True,False,False,446,534,577,242,330,371,,(b) bloom-176b TTFT P95 IW 4.15834 > 4.15243 + 0.00198655
+1,True,True,True,495,705,699,293,498,498,,
+2,True,False,False,449,735,586,245,532,381,,(b) llama3.2-3b TTFT P95 IW 1.15154 > 1.15001 + 0.00150565
+3,False,True,False,529,718,512,324,514,304,,(a) NIW tồn 529 > LT-UA gốc 512
