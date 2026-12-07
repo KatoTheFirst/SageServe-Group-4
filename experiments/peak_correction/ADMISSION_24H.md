@@ -1,5 +1,24 @@
 # Chuyển tải NIW trên trace thứ Ba đủ 24 giờ
 
+## Trạng thái chạy LT-UA theo seed
+
+Ghi nhận ngày 07/12/2026 trên trace `composed_day_3regions_v2`, với thời lượng mô phỏng 24 giờ.
+
+| Seed | LT-UA gốc | LT-UA `admit_paced` |
+|---:|---|---|
+| 0 | Hoàn tất | Hoàn tất |
+| 1 | Hoàn tất | Hoàn tất |
+| 2 | Hoàn tất | Hoàn tất |
+| 3 | Hoàn tất | Hoàn tất |
+| 4 | Chưa thấy lượt chạy | Đang chạy |
+| 5 | Chưa thấy lượt chạy | Đang chạy |
+
+Kết quả đã lưu cho seed 0–3 gồm số liệu theo model và dòng tổng hợp `ALL`. [LT-UA gốc](ltua_original_24h_seeds.csv) · [LT-UA admit_paced](admit_paced_24h_seeds.csv) · [So sánh theo seed](admit_paced_vs_ltua_24h.csv).
+
+Trạng thái seed 4–5 của `admit_paced` được xác nhận qua log mô phỏng tại thời điểm kiểm tra. Hai lượt này chưa có CSV tổng hợp.
+
+## So sánh `admit_paced` và `admit_universal` ở seed 0
+
 So sánh `admit_paced` (chuyển NIW Bloom) và `admit_universal` (mọi mô hình đủ điều kiện) trên `composed_day_3regions_v2`, seed 0. Hai lượt kết thúc tại giây 86.400, xử lý cùng 1.262.821 lượt đến IW và 466.604 lượt đến NIW. Các cấu hình Hydra trùng nhau ngoài chế độ chuyển tải và thư mục đầu ra. Thời gian chạy thực tế khi chạy song song lần lượt là 3.055 và 3.067 giây.
 
 | Chỉ số trên toàn hệ thống | Chỉ Bloom | Universal |
