@@ -52,3 +52,10 @@ def test_score_cutoffs_and_true_late(tmp_path, monkeypatch):
     assert s.loc["ALL", "ih"] == 4.0
     monkeypatch.setattr(C, "run_end", lambda folder: 86400.0)
     assert "niw_late_true" not in C.score(tmp_path, trace).columns
+
+
+def test_f1_overrides_only_change_the_router():
+    f1 = R.VARIANTS["f1"]
+    assert [o for o in f1 if not o.startswith("global_router")] == [o for o in R.PACED if not o.startswith("global_router")]
+    assert "global_router=niw_admission" in f1 and "global_router.models=[bloom-176b,llama2-70b]" in f1
+    assert R.overrides("f1", 3, 86400)[-2:] == ["seed=3", "end_time=86400"]
