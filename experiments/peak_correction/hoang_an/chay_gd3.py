@@ -26,7 +26,18 @@ from experiments.peak_correction.pilot import prepare
 ROOT = Path("E:/SageServe_results_caitien/gd3")
 WEEK_SHA = "fd328d7e232695bd8548751ca55dda3bfd2f907f4080b08e922db3bfc8b2c33f"   # traces/SHA256SUMS_v2
 SLICES = {"A": ("composed_week_v2_h072_48h", 72), "B": ("composed_week_v2_h000_48h", 0)}
-GD3_MODES = ("reactive", "p1", "none")   # none = LT-UA gốc (chỉ để vẽ)
+GD3_MODES = ("reactive", "p1", "none", "admit_paced")   # none = LT-UA gốc (chỉ để vẽ)
+ADMIT_WT = Path("E:/SageServe_wt_admit")
+EXTRA_MODES = {
+    "admit_paced": (
+        {},
+        [f"controller.regions.{r}.model_endpoints.{i}.model_endpoint_router=queue_router"
+         for r in range(3) for i in range(4)]
+        + [f"controller.regions.{r}.arbiter=adaptive_pressure" for r in range(3)]
+        + ["global_router=batch_admission", "global_router.admission_mode=paced"],
+    ),
+}
+WORKTREES = {"admit_paced": ADMIT_WT}
 END_TIME = 172800
 RAM_MAX, DISK_MIN_GB = 70, 8
 _lock = threading.Lock()
@@ -35,7 +46,7 @@ _stop_all = threading.Event()
 
 def command(mode, trace, seed, run_dir):
     """Như run_holdout.run, khác: seed, end_time."""
-    conf, overrides = MODES[mode]
+    conf, overrides = EXTRA_MODES[mode] if mode in EXTRA_MODES else MODES[mode]
     cmd = [sys.executable, "run.py", f"seed={seed}", f"end_time={END_TIME}", "trace=random_trace",
            f"trace.filename={trace}", "controller=us3-4models",
            "performance_model.db_path=data/perf_model_4models.csv",
@@ -93,7 +104,8 @@ def one(job):
         ram_at_start = psutil.virtual_memory().percent
         root.mkdir(parents=True, exist_ok=True)
         stdout = root / f"{name}.stdout"
-        p = subprocess.Popen(command(mode, trace, seed, run_dir), stdout=stdout.open("w", encoding="utf-8"),
+        p = subprocess.Popen(command(mode, trace, seed, run_dir), cwd=WORKTREES.get(mode),
+                             stdout=stdout.open("w", encoding="utf-8"),
                              stderr=subprocess.STDOUT, env={**os.environ, "PYTHONIOENCODING": "utf-8"})
         time.sleep(60)   # để bài vừa khởi động nạp trace trước khi xét bài sau
     stop, rss = threading.Event(), [0]
@@ -139,7 +151,7 @@ if __name__ == "__main__":
         for j in a.args:
             sl, mode, seed = j.split(":")
             assert sl in SLICES and mode in GD3_MODES and seed.isdigit(), j
-            assert Path(f"traces/{SLICES[sl][0]}.csv").exists(), j
+            assert (WORKTREES.get(mode, Path(".")) / f"traces/{SLICES[sl][0]}.csv").exists(), j
             if (ROOT / sl / f"{mode}_seed{seed}").exists():
                 raise SystemExit(f"{ROOT / sl / f'{mode}_seed{seed}'} đã có")
         with ThreadPoolExecutor(max_workers=a.n) as pool:
