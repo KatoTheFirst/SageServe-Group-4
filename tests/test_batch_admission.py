@@ -41,7 +41,7 @@ def setup_router(monkeypatch, mode, usage, heads):
     (3, 59, 60, 0), (3, 65, 44, 0),
 ])
 def test_llama_extra_local_intake(monkeypatch, ready, memory, age, expected):
-    router, _ = setup_router(monkeypatch, "paced_llama_local", [memory], {})
+    router, _ = setup_router(monkeypatch, "admit_paced_hybrid", [memory], {})
     model = "llama2-70b"
     region = simulator.sim.regions[0]
     region.region_router.model_endpoint_routers[model] = SimpleNamespace(instance_counts=lambda: (ready, 0))

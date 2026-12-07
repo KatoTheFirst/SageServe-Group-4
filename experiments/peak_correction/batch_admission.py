@@ -9,7 +9,7 @@ from global_router import ProbabilisticRouter, inter_region_delay
 class BatchAdmissionRouter(ProbabilisticRouter):
     def __init__(self, *args, admission_mode, **kwargs):
         super().__init__(*args, **kwargs)
-        if admission_mode not in ("local", "remote", "paced", "universal", "observe", "paced_llama_local"):
+        if admission_mode not in ("local", "remote", "paced", "universal", "observe", "admit_paced_hybrid"):
             raise ValueError("Unknown batch admission mode")
         self.admission_mode = admission_mode
         self.releases = Counter()
@@ -22,10 +22,10 @@ class BatchAdmissionRouter(ProbabilisticRouter):
 
     def batch_tick(self):
         now = simulator.clock()
-        paced = self.admission_mode in ("paced", "universal", "paced_llama_local")
+        paced = self.admission_mode in ("paced", "universal", "admit_paced_hybrid")
         if self.admission_mode != "observe" and (not paced or now % 3 == 0):
             self.release_waiting(now)
-        if self.admission_mode == "paced_llama_local":
+        if self.admission_mode == "admit_paced_hybrid":
             self.release_local_llama(now)
         if now % 3600 == 0:
             logging.info("Batch admission cumulative releases %s", dict(self.releases))
