@@ -32,9 +32,9 @@ def main():
     pressure = [v for v in full if not v.startswith(("global_router=", "global_router."))]
     queue = [v for v in pressure if not v.endswith("=adaptive_pressure")]
     observed = [v.replace("admission_mode=paced", "admission_mode=observe") for v in full]
-    fix = [v.replace("admission_mode=paced", "admission_mode=paced_llama_local") for v in full]
-    cases = [(3, "queue", queue), (3, "local_llama", fix), (3, "pressure", pressure),
-             (3, "observe", observed), (2, "local_llama", fix)]
+    fix = [v.replace("admission_mode=paced", "admission_mode=admit_paced_hybrid") for v in full]
+    cases = [(3, "queue", queue), (3, "admit_paced_hybrid", fix), (3, "pressure", pressure),
+             (3, "observe", observed), (2, "admit_paced_hybrid", fix)]
     with ThreadPoolExecutor(2) as pool:
         jobs = [pool.submit(simulate, seed, opts, root / str(seed) / policy) for seed, policy, opts in cases]
         for job in jobs:
