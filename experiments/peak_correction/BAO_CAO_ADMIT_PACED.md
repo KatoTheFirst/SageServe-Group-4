@@ -52,6 +52,19 @@ Mỗi ô ghi **seed 0 / seed 1**. Δ bằng kết quả `admit_paced` trừ kế
 
 Bloom chiếm gần như toàn bộ mức giảm NIW tồn. Trong seed 0, Bloom giữ nguyên 235,25 giờ máy và phần tiết kiệm tổng nằm ở Llama-2. Trong seed 1, Bloom và Llama-2 đóng góp lần lượt 3,75 và 2,00 giờ máy tiết kiệm. Những thay đổi của Llama được quan sát trong toàn hệ thống dù bước chuyển NIW chỉ áp dụng cho Bloom. [Số liệu gốc theo seed và mô hình](peak_screen_results/admission.csv).
 
+### Mức thay đổi tương đối so với LT-UA gốc
+
+Mỗi ô ghi **seed 0 / seed 1**. Các tỷ lệ được tính bằng \((mới - gốc) / gốc\) rồi đổi sang phần trăm. SLA của hai mô hình Llama nhỏ giữ ở 0% nên không tính mức thay đổi tương đối.
+
+| Mô hình | Giờ máy | TTFT P95 IW | Tỷ lệ vi phạm SLA IW | NIW còn chờ |
+|---|---:|---:|---:|---:|
+| Bloom-176B | 0% / −1,58% | −2,51% / −2,43% | −11,80% / −10,98% | −90,75% / −37,99% |
+| Llama-2-70B | −4,17% / −4,17% | −0,23% / −0,13% | −2,86% / −2,44% | −20,00% / 0% |
+| Llama-3.1-8B | 0% / 0% | +0,006% / +0,027% | Giữ ở 0% | 0% / 0% |
+| Llama-3.2-3B | 0% / 0% | −0,087% / +0,055% | Giữ ở 0% | 0% / 0% |
+
+Tổng NIW tồn giảm 86,16% / 27,97%, còn tổng IW tồn thay đổi −0,22% / +0,78%. Thời gian quan sát trung bình của NIW Bloom giảm 29,85% / 21,15%.
+
 ## Đối chứng và giới hạn kết luận
 
 | Mốc đối chiếu | Δ giờ máy khi dùng `admit_paced` (seed 0 / 1) | Δ NIW tồn (seed 0 / 1) |
@@ -63,6 +76,8 @@ Bloom chiếm gần như toàn bộ mức giảm NIW tồn. Trong seed 0, Bloom 
 Đối chứng chỉ bật bộ hẹn giờ thay đổi thứ tự xử lý các sự kiện đồng thời trong simulator. So với đối chứng này, `admit_paced` giảm thời gian quan sát trung bình của NIW Bloom khoảng **8,17 / 13,57 phút**, đồng thời đổi một phần giờ máy lấy lượng NIW tồn thấp hơn. Chuyển mỗi giây giảm thời gian của NIW Bloom mạnh hơn, xuống 17,52 / 13,99 phút, với tổng giờ máy cao hơn LT-UA gốc ở cả hai seed. Nhịp ba giây mang lại mức cân bằng tốt hơn cho mục tiêu đồng thời giảm giờ máy và tồn NIW so với gốc.
 
 Nhịp ba giây được chọn sau khi xem kết quả nhịp một giây. Hai seed cùng dùng một cửa sổ tải, nên kết quả là bằng chứng sàng lọc. Chênh lệch TTFT P95 dưới 1 ms và việc tăng 7 IW tồn ở seed 1 cũng cần được kiểm tra trên seed độc lập. Lượt xác nhận kế tiếp dùng nguyên tham số trên cửa sổ tải mới hoặc seed mới trước khi đánh giá trọn ngày.
+
+Một hướng thử tiếp là ghép chuyển vùng Bloom với `queue_bloom`, cấu hình đã dùng 272,50 giờ máy nhưng còn 10.599 NIW tồn ở seed 0. Có thể cho phép tăng máy tại vùng nguồn khi chuyển vùng vẫn chưa giải tỏa được hàng đợi lâu. Tổ hợp này đang ở bước đề xuất và chưa có kết quả mô phỏng.
 
 ## Tái lập
 
