@@ -63,7 +63,13 @@ NIW tồn / Llama-2 East US tồn:
 | NIW tồn | +8,00 [−65,66; +54,58] | −56,88 [−65,24; −48,61] |
 | Thời gian NIW TB | −56,08 [−66,17; −48,38] | −60,84 [−65,63; −55,98] |
 
-Hybrid có Llama-2 East US tồn đúng 38 ở cả 6 seed (chưa kiểm vì sao giống nhau); `admit_paced` seed 5 = 204 (`admission_24h_extra_seeds.csv` của lead: Llama-2 chỉ tồn 1, seed 4 là 521), thấp bất thường so seed 0–4 (534–735), chỉ ghi nhận; số seed 4, 5 trùng file đó.
+Hybrid có Llama-2 East US tồn đúng 38 ở cả 6 seed (xem mục 7b); `admit_paced` seed 5 = 204 (`admission_24h_extra_seeds.csv` của lead: Llama-2 chỉ tồn 1, seed 4 là 521), thấp bất thường so seed 0–4 (534–735), chỉ ghi nhận; số seed 4, 5 trùng file đó.
+
+## 7b. Kiểm con số 38 (Llama-2 East US tồn của hybrid; chỉ đọc, 08/12/2026)
+- Đếm trên trace: NIW Llama-2 có vùng ưu tiên đầu là East US đến trong (86.355, 86.400] s là **37**; trong (86.340, 86.400] s là 46; trong (86.370, 86.400] s là 23. Không khớp hẳn với 38.
+- 38 request tồn ở hybrid là **cùng một tập `request_id` ở cả 6 seed**, đến từ 86.353,061 đến 86.398,404 s: 37 đến trong 45 s cuối (86.355–86.400 s) và 1 đến lúc 86.353,061 s, tức sớm hơn mốc cắt 46,94 s. Vì giờ đến do trace quyết định nên tập này không đổi theo seed.
+- Với 2 bài kéo dài tới 93.600 s (seed 4 và 5): request đến 86.353,061 s được thả lúc 86.399,0 s (nhịp đầu tiên sau khi đã chờ đủ 45 s) và xong lúc 86.400,364 s (seed 4) và 86.400,408 s (seed 5), tức sau mốc cắt khoảng 0,4 s; 37 request còn lại được thả từ 86.401,0 s trở đi (tối đa 86.416,2 s) và xong trước 86.417,7 s. Seed 0–3 chạy tới 86.400 s nên không có số thả/xong sau mốc cắt.
+- Kết luận: phần tồn còn lại gồm NIW đến trong 45 s cuối (37, chưa đủ thời gian chờ 45 s của luật hybrid trước mốc cắt) cộng 1 request đến sớm hơn một chút và hoàn tất ngay sau mốc cắt; giờ đến do trace quyết định. Con số không đổi theo seed vì tập request giống nhau; chưa kiểm vì sao seed 0–3 cũng cho đúng 38 ngoài việc cùng tập `request_id`.
 
 ## 8. Hạn chế
 - Hybrid trượt (b) nên không qua bước xác nhận seed 4, 5; chưa có F2.
