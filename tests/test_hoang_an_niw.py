@@ -59,3 +59,34 @@ def test_f1_overrides_only_change_the_router():
     assert [o for o in f1 if not o.startswith("global_router")] == [o for o in R.PACED if not o.startswith("global_router")]
     assert "global_router=niw_admission" in f1 and "global_router.models=[bloom-176b,llama2-70b]" in f1
     assert R.overrides("f1", 3, 86400)[-2:] == ["seed=3", "end_time=86400"]
+
+
+def _cache(tmp_path, policy, seed, ih=100.0, p95=2.0, miss=1.0, niw=(10, 20, 3, 4)):
+    from experiments.peak_correction.hoang_an_niw import cham_bien_the as G
+    rows = [dict(model=m, ih=ih, iw_count=1, niw_count=1, p95_s=p95, miss_pct=miss, iw_pending=1, niw_pending=n,
+                 niw_elapsed_mean_s=1.0, run_end=93600.0, niw_late_true=0, niw_unfinished_end=0)
+            for m, n in zip(C.MODELS, niw)]
+    rows.append({**rows[0], "model": "ALL", "niw_pending": sum(niw)})
+    d = tmp_path / "_phan_tich"
+    d.mkdir(exist_ok=True)
+    pd.DataFrame(rows).to_csv(d / f"diem_{policy}_seed{seed}.csv", index=False)
+    return G
+
+
+def test_grade_rules(tmp_path, monkeypatch):
+    G = _cache(tmp_path, "original", 0, niw=(10, 20, 3, 4))
+    monkeypatch.setattr(G, "ROOT", tmp_path)
+    _cache(tmp_path, "paced", 0)
+    w = G.tolerances()
+    assert (w.loc["llama3.1-8b", "ih"], w.loc["llama2-70b", "ih"]) == (0.0, 5.75)
+    _cache(tmp_path, "f", 0, niw=(10, 20, 3, 4))                       # = LT-UA gốc, = paced: đạt
+    assert G.grade("f", [0])[0].dat.all()
+    _cache(tmp_path, "f", 0, niw=(10, 21, 3, 4))                       # (a): tổng NIW tồn > LT-UA gốc
+    r = G.grade("f", [0])[0].iloc[0]
+    assert not r.a_niw_ton and r.b_ok and not r.dat
+    _cache(tmp_path, "f", 0, ih=100 + 5.75 + 0.01)                     # (b): giờ máy vượt paced + w ở mọi mô hình
+    r = G.grade("f", [0])[0].iloc[0]
+    assert r.a_niw_ton and not r.b_ok and "llama2-70b giờ máy" in r.ly_do
+    _cache(tmp_path, "f", 0, ih=100 + 5.75)                            # đúng bằng paced + w ở Llama-2 nhưng Llama-3 có w = 0
+    r = G.grade("f", [0])[0].iloc[0]
+    assert "llama3.1-8b giờ máy" in r.ly_do and "llama2-70b giờ máy" not in r.ly_do
