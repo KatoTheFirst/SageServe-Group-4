@@ -36,6 +36,24 @@ def setup_router(monkeypatch, mode, usage, heads):
     return router, queues
 
 
+@pytest.mark.parametrize(("ready", "memory", "age", "expected"), [
+    (3, 65, 45, 1), (4, 74, 60, 1), (5, 65, 60, 0), (3, 75, 60, 0),
+    (3, 59, 60, 0), (3, 65, 44, 0),
+])
+def test_llama_extra_local_intake(monkeypatch, ready, memory, age, expected):
+    router, _ = setup_router(monkeypatch, "paced_llama_local", [memory], {})
+    model = "llama2-70b"
+    region = simulator.sim.regions[0]
+    region.region_router.model_endpoint_routers[model] = SimpleNamespace(instance_counts=lambda: (ready, 0))
+    simulator.sim.opp[model] = {0: deque([SimpleNamespace(arrival_timestamp=100-age)])}
+    feed = Mock()
+    monkeypatch.setattr(simulator, "feed_async_helper", feed)
+    router.batch_tick()
+    assert feed.call_count == expected
+    if expected:
+        feed.assert_called_once_with(region, model)
+
+
 @pytest.mark.parametrize(("utilization", "arrival", "expected"), [
     (59, 70, False), (60, 70, True), (66, 70, True), (67, 70, False),
     (60, 71, False), (60, 101, False),
@@ -99,3 +117,28 @@ def test_paced_remote_releases_only_on_every_third_tick(monkeypatch):
     monkeypatch.setattr(simulator, "clock", lambda: 102)
     router.batch_tick()
     assert not queues[0] and router.releases == {(0, 1): 1}
+
+
+@pytest.mark.parametrize("mode", ["paced", "universal"])
+def test_multimodel_priority_and_shared_region_limits(monkeypatch, mode):
+    router, bloom = setup_router(monkeypatch, mode, [80, 20, 20], {0: 20})
+    other = "unlisted-model"
+    for region in router.region_routers.values():
+        region.model_endpoint_routers[other] = None
+    # The other model is oldest at origin 0, and also waits at origin 1.
+    # Both want region 2. Bloom could reach region 1 if origin 0 sent twice.
+    requests = {origin: deque([SimpleNamespace(model_type=other, arrival_timestamp=arrival,
+                                               region_priority=[2])]) for origin, arrival in [(0, 1), (1, 5)]}
+    simulator.sim.opp[other] = requests
+    router.region_clusters[1].get_memory.side_effect = lambda name: 80 if name == other else 20
+    router.batch_tick()  # t=100, outside the three-second cadence
+    assert not router.releases
+    monkeypatch.setattr(simulator, "clock", lambda: 102)
+    router.batch_tick()
+    if mode == "universal":
+        assert not requests[0] and requests[1] and bloom[0]
+        assert router.releases == {(0, 2): 1}
+        assert router.releases_by_model == {other: 1}
+    else:
+        assert requests[0] and requests[1] and not bloom[0]
+        assert router.releases == {(0, 1): 1}

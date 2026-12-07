@@ -40,7 +40,7 @@ def prepare():
 
 def simulate(mode, root=ROOT, seed=0):
     extra = [f"seed={seed}", f"end_time={END}", f"trace.dir={INPUT.as_posix()}", f"global_arbiter.arima_traces={INPUT.as_posix()}"]
-    admission = mode in ("admit_local", "admit_remote", "admit_paced", "admit_observe")
+    admission = mode in ("admit_local", "admit_remote", "admit_paced", "admit_universal", "admit_observe")
     if admission or mode in ("queue", "queue_pressure", "queue_bloom", "queue_backlog", "queue_inflight",
                              "queue_retention", "queue_batch_scale"):
         extra += [f"controller.regions.{r}.model_endpoints.{i}.model_endpoint_router=queue_router"

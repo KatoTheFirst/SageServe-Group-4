@@ -81,6 +81,8 @@ Một hướng thử tiếp là ghép chuyển vùng Bloom với `queue_bloom`, 
 
 ## Tái lập
 
+Để bật chính sách cho mọi mô hình, truyền `global_router=batch_admission global_router.admission_mode=universal` cho simulator. Chế độ này xét các hàng NIW dev theo tên mô hình thực tế và ưu tiên đầu hàng chờ lâu nhất trên tất cả mô hình. Vùng đích phải phục vụ đúng mô hình, còn dưới 50% bộ nhớ ở endpoint đó và có hàng NIW tại chỗ của mô hình đó rảnh. Mỗi vùng được gửi một và nhận một yêu cầu bổ sung trong mỗi lượt ba giây, tính chung mọi mô hình. Dùng `global_router.admission_mode=paced` để tái lập các bảng số liệu chỉ chuyển tải Bloom trong báo cáo.
+
 Từ thư mục gốc của repo đã có trace, dự báo và môi trường mô phỏng:
 
 ```powershell
