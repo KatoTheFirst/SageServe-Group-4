@@ -12,6 +12,10 @@ Ghi nhận ngày 07/12/2026 trên trace `composed_day_3regions_v2`, với thời
 | 3 | Hoàn tất | Hoàn tất |
 | 4 | Chưa thấy lượt chạy | Đang chạy |
 | 5 | Chưa thấy lượt chạy | Đang chạy |
+| 6 | Chưa thấy lượt chạy | Chưa thấy lượt chạy |
+| 7 | Chưa thấy lượt chạy | Chưa thấy lượt chạy |
+| 8 | Chưa thấy lượt chạy | Chưa thấy lượt chạy |
+| 9 | Chưa thấy lượt chạy | Chưa thấy lượt chạy |
 
 Kết quả đã lưu cho seed 0–3 gồm số liệu theo model và dòng tổng hợp `ALL`. [LT-UA gốc](ltua_original_24h_seeds.csv) · [LT-UA admit_paced](admit_paced_24h_seeds.csv) · [So sánh theo seed](admit_paced_vs_ltua_24h.csv).
 
