@@ -68,3 +68,9 @@ Nhận xét (số đã có): F1 giảm Llama-2 tồn rõ ở cả 4 seed so vớ
 - Lead đã chạy hybrid ở seed 2 và 3 (`llama_day_ablation.csv`: NIW tồn 244 và 240, Llama-2 tồn 41 và 38). Chưa có seed 0, 1.
 - Hybrid = `admit_paced` + luật `release_local_llama`: thả NIW Llama-2 tại chỗ khi đầu hàng đợi đã chờ ≥ 45 s, endpoint có 1–4 máy sẵn sàng và bộ nhớ vùng ∈ [60%, 75%). Nhắm đúng cổng 60% (mục 2 điểm 3); không dựa vào giờ trong ngày hay mốc kết thúc.
 - Chạy hybrid seed 0–3 trong worktree riêng (nhánh local gộp `group4/feature/tuan_dat`), chấm bằng đúng tiêu chí mục 3 và cùng w; seed 2 dùng để kiểm tái lập số của lead. Hybrid đạt cả 4 seed thì xác nhận seed 4, 5 như mục 3. Hybrid không do tôi thiết kế nên không tính vào giới hạn 3 biến thể của tôi.
+
+## 7. Luật bổ sung của người giao việc (07/12/2026, sau khi bài hybrid đầu lỗi vì thiếu trace)
+
+- Sau mỗi lần khởi động bài, kiểm log sau 3–5 phút: bài phải chạy qua giây mô phỏng > 600; không thì dừng và sửa, không đợi.
+- Sau hybrid còn tối đa **1** biến thể (F2); kết quả cuối phải qua seed 4, 5.
+- Ghi nhận: lần khởi động hybrid đầu (19:30) lỗi ngay vì worktree mới thiếu `traces/`; đã chép trace (sha256 khớp) và chạy lại lúc 20:15; tiêu chí không đổi. Đã xác nhận hybrid seed 2 qua giây 6.790 lúc 20:16.
