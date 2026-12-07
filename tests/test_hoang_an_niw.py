@@ -90,3 +90,9 @@ def test_grade_rules(tmp_path, monkeypatch):
     _cache(tmp_path, "f", 0, ih=100 + 5.75)                            # đúng bằng paced + w ở Llama-2 nhưng Llama-3 có w = 0
     r = G.grade("f", [0])[0].iloc[0]
     assert "llama3.1-8b giờ máy" in r.ly_do and "llama2-70b giờ máy" not in r.ly_do
+
+
+def test_hybrid_overrides_only_change_admission_mode():
+    h = R.VARIANTS["hybrid"]
+    assert sorted(h) == sorted(o.replace("admission_mode=paced", "admission_mode=admit_paced_hybrid") for o in R.PACED)
+    assert "global_router.admission_mode=admit_paced_hybrid" in h and "global_router=batch_admission" in h

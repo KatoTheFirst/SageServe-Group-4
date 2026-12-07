@@ -32,6 +32,8 @@ PACED = QUEUE + PRESSURE + ["global_router=batch_admission", "global_router.admi
 VARIANTS = {
     # F1 (TIEU_CHI_NIW.md mục 4): chuyển vùng NIW kiểu admit_paced cho cả Bloom và Llama-2, giới hạn tính riêng từng mô hình.
     "f1": QUEUE + PRESSURE + ["global_router=niw_admission", "global_router.models=[bloom-176b,llama2-70b]"],
+    # admit_paced_hybrid của lead (TIEU_CHI_NIW.md mục 6): chỉ đổi admission_mode của PACED.
+    "hybrid": [o.replace("admission_mode=paced", "admission_mode=admit_paced_hybrid") for o in PACED],
 }
 POLICIES = {"original": ({"peak_correction": "none"}, []), "paced": ({}, PACED)}
 POLICIES.update({k: ({}, v) for k, v in VARIANTS.items()})
