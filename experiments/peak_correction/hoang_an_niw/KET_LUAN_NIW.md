@@ -1,5 +1,7 @@
 # Kết luận: NIW tồn cuối ngày của admit_paced (hoang_an_niw)
 
+> **Bổ sung 08/12/2026 – `admit_universal` (chạy hộ lead), mới 3 seed, chưa đủ kết luận.** Seed 3 / 4: giờ máy +1,00% / +0,83%, TTFT P95 IW −34,5%, SLA IW −16,5%, NIW tồn 542 / 443 (LT-UA gốc 512 / 469), 0 NIW trễ hạn 24 giờ. Kiểm tái lập seed 0 trùng số của lead (sai lệch ≤ 1,6e-11). Chưa chấm theo tiêu chí (a)/(b). Chi tiết: [ADMIT_UNIVERSAL_SEED3_4.md](ADMIT_UNIVERSAL_SEED3_4.md); bảng: `ket_qua/so_sanh_4chinh_sach_seed3_4.csv`.
+
 Ngày 07/12/2026. Việc giao: khắc phục NIW tồn cuối ngày ở seed 2 và 3 của `admit_paced` so với LT-UA gốc cùng seed (586 → 735 và 512 → 718). Tiêu chí ghi trước: `TIEU_CHI_NIW.md` (commit trước mọi bài biến thể). Trace `composed_day_3regions_v2` (thứ Ba, 24 giờ, sha256 trùng `traces/SHA256SUMS_v2`), chấm tại `end_time = 86.400`, tính cả giờ đầu. Số liệu tóm tắt ở `ket_qua/`; kết quả thô (log, CSV theo giờ) không nằm trong repo.
 
 **Tóm tắt:** nguyên nhân là backlog Llama-2 ở East US tại cổng thả NIW 60% trong ~10 phút cuối; không NIW nào trễ hạn 24 giờ. F1 (chuyển vùng cho Llama-2) đạt 1/4 seed. `admit_paced_hybrid` của lead đạt (a) cả 4 seed (NIW tồn 240–247) nhưng trượt (b) ở 2/4 seed vì giờ máy Llama-2 vượt `admit_paced` + w từ 1,25 đến 1,5 giờ máy; theo luật hybrid **chưa là ứng viên đạt**. Không làm F2.
