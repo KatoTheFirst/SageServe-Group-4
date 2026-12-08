@@ -1,0 +1,12 @@
+- performance_model.db_path=data/perf_model_4models.csv
+- end_time=604800
+- output_dir=E:/SageServe_results_t48b/full/week/lt_ua/seed0
+- trace=random_trace
+- trace.filename=composed_week_3regions_v2
+- controller=us3-4models
+- global_arbiter.arima_traces=traces/forecasts/composed_week_3regions_v2
+- global_arbiter.theta_file=data/theta_tps_v2.csv
+- long_term_scaling=True
+- controller.regions.0.arbiter=global_arbiter_ARIMA_checking
+- controller.regions.1.arbiter=global_arbiter_ARIMA_checking
+- controller.regions.2.arbiter=global_arbiter_ARIMA_checking
