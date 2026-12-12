@@ -10,8 +10,8 @@ Ghi nhận ngày 07/12/2026 trên trace `composed_day_3regions_v2`, với thời
 | 1 | Hoàn tất | Hoàn tất |
 | 2 | Hoàn tất | Hoàn tất |
 | 3 | Hoàn tất | Hoàn tất |
-| 4 | Chưa thấy lượt chạy | Đang chạy |
-| 5 | Chưa thấy lượt chạy | Đang chạy |
+| 4 | Có số liệu nhóm công bố | Hoàn tất |
+| 5 | Chưa thấy lượt chạy | Hoàn tất |
 | 6 | Chưa thấy lượt chạy | Chưa thấy lượt chạy |
 | 7 | Chưa thấy lượt chạy | Chưa thấy lượt chạy |
 | 8 | Chưa thấy lượt chạy | Chưa thấy lượt chạy |
@@ -19,7 +19,7 @@ Ghi nhận ngày 07/12/2026 trên trace `composed_day_3regions_v2`, với thời
 
 Kết quả đã lưu cho seed 0–3 gồm số liệu theo model và dòng tổng hợp `ALL`. [LT-UA gốc](ltua_original_24h_seeds.csv) · [LT-UA admit_paced](admit_paced_24h_seeds.csv) · [So sánh theo seed](admit_paced_vs_ltua_24h.csv).
 
-Trạng thái seed 4–5 của `admit_paced` được xác nhận qua log mô phỏng tại thời điểm kiểm tra. Hai lượt này chưa có CSV tổng hợp.
+Log `admit_paced` seed 4–5 kết thúc ở giây 86.400. Xem [CSV seed 4–5](admission_24h_extra_seeds.csv) và [danh mục toàn bộ kết quả](RUN_DATA_INDEX.md).
 
 ## So sánh `admit_paced` và `admit_universal` ở seed 0
 
